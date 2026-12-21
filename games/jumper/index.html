@@ -1403,52 +1403,52 @@ document.getElementById('hn').addEventListener('click', () => { menuWasPaused = 
 document.getElementById('htop').addEventListener('click', () => { menuWasPaused = false; setMenu(false); }, true);
 addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu') && !e.target.closest('#mbtn')) setMenu(false); });
 
-// ---------- shared leaderboard ----------
-function queuePush(name){ pushQ.add(name); pushNext(); }
+// ---------- shared leaderboard (Supabase) ----------
+// Public key only. The table allows reading; scores are written only through
+// submit_jumper_score(), which keeps each name's best and enforces limits.
+const SB_URL = 'https://ejsvlhnpupntpenwwfby.supabase.co';
+const SB_KEY = 'sb_publishable_4SZr8t3tRN88M4S5QVBhWg_ZmbUTGBu';
+const SB_H = {apikey: SB_KEY, 'Content-Type': 'application/json'};
+myId = 'shared'; confirmed = true;
+function queuePush(name){ if (name && name === player) { pushQ.add(name); pushNext(); } }
 async function pushNext(){
-  if (pushing || !myRef || !confirmed || !canWrite || !pushQ.size) return;
+  if (pushing || !pushQ.size) return;
   pushing = true;
-  const names = {}; pushQ.forEach(n => { if ((+bests[n] || 0) > (+(myRemote && myRemote[n]) || 0)) names[n] = +bests[n]; }); pushQ.clear();
-  try {
-    if (Object.keys(names).length){
-      if (myRemote) await myRef.update({names, at: Date.now()});
-      else await myRef.set({names, at: Date.now()});
-      myRemote = Object.assign({}, myRemote, names);
-    }
-  } catch(e){
-    if (e && e.code === 'invalid_argument'){ canWrite = false; boardNote = 'Your scores are saved on this device only. To join the shared list, the owner can give you Contributor access.'; renderIfOpen(); }
-    else if (e && e.code === 'unavailable'){ Object.keys(names).forEach(n => pushQ.add(n)); setTimeout(pushNext, 1500 + Math.random()*1500); }
+  const names = {}; pushQ.forEach(n => { const v = +bests[n] || 0; if (v > (+(myRemote && myRemote[n]) || 0)) names[n] = v; }); pushQ.clear();
+  for (const n of Object.keys(names)){
+    try {
+      const r = await fetch(SB_URL + '/rest/v1/rpc/submit_jumper_score', {method: 'POST', headers: SB_H, body: JSON.stringify({p_name: n, p_score: names[n]})});
+      if (r.ok){ myRemote = Object.assign({}, myRemote, {[n]: names[n]}); }
+      else if (r.status >= 500 || r.status === 429){ pushQ.add(n); setTimeout(pushNext, 3000 + Math.random()*2000); }
+    } catch(_) { pushQ.add(n); setTimeout(pushNext, 3000 + Math.random()*2000); }
   }
   pushing = false;
   if (pushQ.size) pushNext();
 }
 function renderIfOpen(){ if (nm.classList.contains('show')) renderTop(); }
-(async () => {
+let loadingBoard = false;
+async function loadBoard(){
+  if (loadingBoard) return; loadingBoard = true;
   try {
-    if (!window.claude || !window.claude.use) return;
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) return;
-    myId = await user.id();
-    try { if ((await user.can('data.write')) === false){ canWrite = false; boardNote = 'Your scores are saved on this device only. To join the shared list, the owner can give you Contributor access.'; } } catch(_) {}
-    if (myId) myRef = db.doc('scores/' + myId);
-    let timer = setTimeout(() => { boardNote = boardNote || "Couldn't reach everyone's scores yet."; renderIfOpen(); }, 10000);
-    db.collection('scores').onSnapshot(snap => {
-      board = snap.docs.filter(d => d.exists).map(d => ({id: d.id, names: (d.data() || {}).names}));
-      if (!snap.metadata.fromCache){
-        if (timer){ clearTimeout(timer); timer = null; if (boardNote === "Couldn't reach everyone's scores yet.") boardNote = ''; }
-        const mine = snap.docs.find(d => d.id === myId && d.exists);
-        myRemote = mine ? Object.assign({}, (mine.data() || {}).names) : null;
-        // bring in bests saved from this account on other devices
-        let changed = false;
-        if (myRemote) Object.keys(myRemote).forEach(n => { const v = +myRemote[n] || 0; if (v > (+bests[n] || 0)){ bests[n] = v; changed = true; } });
-        if (changed){ try { localStorage.setItem('jumperBests', JSON.stringify(bests)); } catch(_) {} loadBest(); hudKey = ''; }
-        if (!confirmed){ confirmed = true; Object.keys(bests).forEach(n => pushQ.add(n)); }
-        pushNext();
-      }
-      renderIfOpen();
-    }, () => { board = null; renderIfOpen(); });
-  } catch(_) {}
-})();
+    const r = await fetch(SB_URL + '/rest/v1/jumper_scores?select=name,best&order=best.desc&limit=50', {headers: {apikey: SB_KEY}});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const rows = await r.json(), names = {};
+    rows.forEach(x => { names[x.name] = +x.best || 0; });
+    board = [{id: 'shared', names}];
+    myRemote = names; boardNote = '';
+    // bring in a best this name already has on the shared list
+    if (player && (+names[player] || 0) > (+bests[player] || 0)){ bests[player] = +names[player]; try { localStorage.setItem('jumperBests', JSON.stringify(bests)); } catch(_) {} loadBest(); hudKey = ''; }
+    if (player && (+bests[player] || 0) > (+names[player] || 0)) queuePush(player);
+  } catch(_) {
+    if (!board) boardNote = "Couldn't reach everyone's scores right now. Your scores are saved on this device.";
+  }
+  loadingBoard = false;
+  renderIfOpen();
+}
+document.getElementById('htop').addEventListener('click', loadBoard);
+document.getElementById('hn').addEventListener('click', loadBoard);
+document.getElementById('nmf').addEventListener('submit', () => setTimeout(loadBoard, 50));
+loadBoard();
 new ResizeObserver(resize).observe(cv);
 resize();
 requestAnimationFrame(frame);
