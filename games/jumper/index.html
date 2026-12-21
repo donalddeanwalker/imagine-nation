@@ -91,6 +91,8 @@ html.land #hud{margin:0;padding-block:max(2px,env(safe-area-inset-top,0px)) 2px}
 #hs{margin-left:auto}
 #mbtn{flex:none;display:grid;place-items:center;width:44px;height:40px;border-radius:12px;border:2px solid rgba(244,242,234,.55);background:transparent;color:var(--ink);cursor:pointer;padding:0}
 #mbtn svg{width:24px;height:24px}#mbtn[aria-expanded=true]{background:var(--hl);color:var(--pen);border-color:var(--hl)}
+#mhome{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:2px 18px;border-radius:12px;border:2px solid rgba(244,242,234,.5);color:var(--ink);font:20px "Gochi Hand",sans-serif;text-decoration:none}
+#mhome:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 #mbtn:focus-visible,#mclose:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 html.w600 #hud .dl{display:none}
 html.w600 #hud{flex-wrap:wrap;gap:4px 10px;font-size:17px}html.w600 #hud b{font-size:19px}html.w600 #hd i{font-size:16px}
@@ -133,6 +135,7 @@ lay();document.addEventListener('DOMContentLoaded',lay)}
 <div class="mrow"><span id="ht"></span><span id="hb"></span></div>
 <p id="help">Move with arrows or WASD, jump with Space. Watch out for spikes and reach the star!</p>
 <button id="mclose" type="button">Back to the game</button>
+<a id="mhome" href="../../">← Back to Imagine Nation</a>
 </div>
 <div id="stage">
 <canvas id="c" aria-label="Platformer game"></canvas>
