@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en" data-ov="hidden">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Jumper</title>
+<meta name="claude:search" content="Jumper, a small five-level platformer game drawn to look like pencil, highlighter and crayon sketches on white paper. Guide a smiling box hero in a top hat over spike pits and up floating ledges to reach the star, and in Level 3 find a hammer in a mystery box and beat a one-eyed cloud boss. Level 4 has a blaster, a speed boost and a sword, and two bosses: The Seeker and a planet-like boss upstairs. Level 5 is a four-floor tower with coins, spike boxes and two bosses, Chomper and Mr. Grump. The hero has three hearts that carry from level to level and refill after the boss; running out sends you back to Level 1. A score counts up as you play, with a saved best score. Players can type their name, and each name keeps its own best score, with a shared top-scores list of everyone who plays. Levels can be picked from the top, and it plays with the keyboard or with big on-screen buttons on a phone held upright or sideways.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--vh:1vh;--vw:1vw;color-scheme:light dark;--bg:light-dark(#3a3d42,#1b1d21);--ink:#f4f2ea;--paper:#fbfaf5;--hl:#d4dc4f;--pen:#3d3f45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{height:calc(var(--vh)*100)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Gochi Hand",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));max-width:1240px;width:100%;margin:0 auto}
+h1{margin:0;font-size:36px;line-height:1.05;font-weight:400}
+nav{display:flex;gap:8px}
+nav button{font:20px "Gochi Hand",sans-serif;color:var(--ink);background:transparent;border:2px solid rgba(244,242,234,.5);border-radius:12px;padding:2px 12px;min-height:44px;cursor:pointer}
+nav .rotb{display:grid;place-items:center;padding:0 10px}nav .rotb svg{width:24px;height:24px}nav .rotb[hidden]{display:none}
+nav button[aria-pressed=true]{background:var(--hl);color:var(--pen);border-color:var(--hl)}
+nav button:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+header p{margin:0;font-size:17px;opacity:.85;flex-basis:100%}
+#stage{position:relative;flex:1;min-height:0;margin:0 auto 12px;width:calc(100% - 24px);max-width:1240px;border-radius:6px;overflow:hidden;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#pad{display:none;justify-content:space-between;align-items:center;gap:12px;padding:4px max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));width:100%;max-width:1240px;margin:0 auto;flex:none}
+.coarse #pad{display:flex}
+.coarse #stage{margin-bottom:8px}
+#pad div{display:flex;gap:12px}
+#pad button{pointer-events:auto;width:80px;height:80px;border-radius:50%;border:3px solid var(--pen);background:rgba(251,250,245,.78);color:var(--pen);font:28px "Gochi Hand",sans-serif;touch-action:none;padding:0}
+#pad button.jump{width:104px;height:104px;background:rgba(212,220,79,.8);font-size:26px}
+#pad button.on{background:var(--hl)}
+#bh,#bq{display:none}
+.l3 #bh{display:block}
+#bq{min-height:40px;padding:2px 12px;border-radius:12px;border:2px solid var(--hl);background:transparent;color:var(--ink);font:19px "Gochi Hand",sans-serif;cursor:pointer}
+#hud{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:calc(100% - 24px);max-width:1240px;margin:0 auto 6px;padding:4px 14px;min-height:40px;border-radius:10px;background:rgba(0,0,0,.25);font-size:20px;line-height:1.2;flex:none}
+#hud b{font-weight:400;font-size:24px}#hud span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#hd i{font-style:normal;color:var(--hl);font-size:22px;letter-spacing:1px}#hd i.o{color:rgba(244,242,234,.45)}
+#hh svg{width:22px;height:22px}#hi:empty{display:none}#hi em{font-style:normal;border:2px solid rgba(244,242,234,.6);border-radius:6px;padding:0 6px}
+#hs{color:#9be29b}#ht{opacity:.85}
+#hn{min-height:40px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 12px;border-radius:12px;border:2px solid rgba(244,242,234,.55);background:transparent;color:var(--ink);font:19px "Gochi Hand",sans-serif;cursor:pointer}
+#htop{min-height:40px;padding:2px 12px;border-radius:12px;border:2px solid rgba(244,242,234,.55);background:transparent;color:var(--ink);font:19px "Gochi Hand",sans-serif;cursor:pointer}html.land #htop{min-height:32px}#htop:focus-visible,#hn:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}html.land #hn{min-height:32px}
+#nmi{display:block;width:min(320px,80vw);margin:14px auto 16px;padding:8px 14px;font:26px "Gochi Hand",sans-serif;color:var(--pen);background:#fff;border:3px solid var(--pen);border-radius:12px;text-align:center}
+#nmi:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+#toph{margin:20px 0 4px;font-weight:400;font-size:24px}#top{margin:0 auto;padding:0;list-style:none;font-size:20px;max-width:260px}#top li{display:flex;justify-content:space-between;gap:16px}#top li.me{color:#1f6f34}#topnote{margin:6px auto 0;font-size:16px;max-width:34ch;opacity:.8}#topnote:empty{display:none}#top li b{font-weight:400;opacity:.6;margin-right:6px}
+html.land #nm h2{font-size:32px}html.land #nmi{margin:6px auto 8px;font-size:22px}html.land #toph{margin-top:8px;font-size:20px}html.land #top{font-size:17px}
+.l3.coarse #bq{display:block}
+.over{position:absolute;inset:0;display:none;place-items:center;background:rgba(251,250,245,.86);color:var(--pen);text-align:center;padding:16px}
+.over.show{display:grid}
+.over h2{margin:0;font-size:52px;line-height:1.05;font-weight:400}
+.over p{margin:8px 0 18px;font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.over button{font:24px "Gochi Hand",sans-serif;color:var(--pen);background:#fff;border:3px solid var(--pen);border-radius:14px;padding:8px 26px;min-height:48px;cursor:pointer}
+.over button.main{background:var(--hl)}
+.over button:focus-visible,#pad button:focus-visible,#bq:focus-visible{outline:3px solid #2a6df4;outline-offset:3px}
+#slots{display:flex;justify-content:center;margin:14px 0 6px}
+#slots button{width:72px;height:72px;border-radius:0;margin-left:-3px;padding:0;font-size:34px;background:#fff}
+#slots button:disabled{cursor:default;opacity:1}
+#slots button small{display:block;font-size:15px;line-height:1}
+.big{font-size:90px;line-height:1;color:#e9c916;-webkit-text-stroke:2px var(--pen)}
+html.w600 .over h2{font-size:40px}
+html.w600 #slots button{width:52px;height:60px;font-size:26px}
+html.w600 h1{font-size:30px}
+html.w600 header p{font-size:15px}
+.coarse header p{display:none}
+html.land header{flex-wrap:nowrap;padding-block:max(4px,env(safe-area-inset-top,0px)) 4px}
+html.land h1{font-size:26px}
+html.land nav button{min-height:40px;font-size:18px}
+html.land header p{display:none}
+html.land #stage{width:calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));margin-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+html.land .coarse #pad{position:fixed;inset:auto 0 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom,0px));pointer-events:none;max-width:none;z-index:3}
+html.land #pad button{width:70px;height:70px;background:rgba(251,250,245,.6)}
+html.land #pad button.jump{width:88px;height:88px;background:rgba(212,220,79,.6)}
+html.land #win h2{font-size:36px}
+html.land #win .big{font-size:56px}
+html.land #win p{margin:4px 0 10px;font-size:18px}
+html.land .over h2{font-size:36px}
+html.land #inv p{margin:4px 0 10px;font-size:18px}
+html.land #slots{margin:6px 0 4px}
+html.land #hud{margin-bottom:4px;min-height:32px;padding:2px 12px;font-size:17px;gap:2px 14px}html.land #hud b{font-size:20px}html.land #bq{min-height:32px}
+
+/* full screen: canvas fills the screen, strip + pad overlay, camera keeps play clear of them */
+body{display:block}
+#stage{position:fixed;inset:0;margin:0;width:auto;max-width:none;border-radius:0;box-shadow:none}
+html.land #stage{width:auto;margin:0}
+#hud{position:fixed;top:0;left:0;right:0;z-index:4;margin:0;width:auto;max-width:none;border-radius:0;flex-wrap:nowrap;overflow:hidden;gap:6px 14px;min-height:0;padding:max(4px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 4px max(10px,env(safe-area-inset-left,0px));background:rgba(34,36,40,.94);font-size:18px}
+#hud b{font-size:21px}
+html.land #hud{margin:0;padding-block:max(2px,env(safe-area-inset-top,0px)) 2px}
+#hd i{font-size:18px}#hh svg{width:19px;height:19px}
+#hs{margin-left:auto}
+#mbtn{flex:none;display:grid;place-items:center;width:44px;height:40px;border-radius:12px;border:2px solid rgba(244,242,234,.55);background:transparent;color:var(--ink);cursor:pointer;padding:0}
+#mbtn svg{width:24px;height:24px}#mbtn[aria-expanded=true]{background:var(--hl);color:var(--pen);border-color:var(--hl)}
+#mbtn:focus-visible,#mclose:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+html.w600 #hud .dl{display:none}
+html.w600 #hud{flex-wrap:wrap;gap:4px 10px;font-size:17px}html.w600 #hud b{font-size:19px}html.w600 #hd i{font-size:16px}
+#menu{position:fixed;z-index:6;top:calc(max(4px,env(safe-area-inset-top,0px)) + 52px);left:max(10px,env(safe-area-inset-left,0px));max-width:calc(100% - 20px);max-height:calc(100% - 70px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:16px;background:rgba(34,36,40,.96);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+#menu[hidden]{display:none}
+#menu nav{flex-wrap:wrap}
+#menu .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:19px}
+#menu p{flex-basis:auto;max-width:32ch;margin:0;font-size:16px}
+#mclose{align-self:flex-start;min-height:44px;padding:2px 18px;border-radius:12px;border:2px solid var(--hl);background:var(--hl);color:var(--pen);font:20px "Gochi Hand",sans-serif;cursor:pointer}
+#hb{color:#9be29b}
+.coarse #pad{position:fixed;left:0;right:0;bottom:0;z-index:3;max-width:none;margin:0;pointer-events:none;background:transparent}
+.coarse #stage{margin:0}
+#pad button{background:rgba(251,250,245,.55)}#pad button.jump{background:rgba(212,220,79,.6)}
+</style>
+<script>
+{const d=document.documentElement,K='rotmode';let m=0;try{localStorage.removeItem(K)}catch(e){}
+const coarse=matchMedia('(pointer: coarse)').matches||'ontouchstart' in window;
+function lay(){const iw=innerWidth,ih=innerHeight,r=coarse&&m&&iw<ih?m:0,W=r?ih:iw,H=r?iw:ih,b=document.body;
+ d.classList.toggle('land',W>H&&H<=560);d.classList.toggle('port',W<H&&W<=640);d.classList.toggle('w640',W<=640);d.classList.toggle('w600',W<=600);d.classList.toggle('narrow',W<=370);d.classList.toggle('rot',!!r);
+ d.style.setProperty('--vh',H/100+'px');d.style.setProperty('--vw',W/100+'px');
+ if(b){Object.assign(b.style,r?{position:'fixed',top:'0',left:'0',width:W+'px',height:H+'px',transformOrigin:'0 0',transform:r==1?'translateX('+iw+'px) rotate(90deg)':'translateY('+ih+'px) rotate(-90deg)',overflow:d.dataset.ov||'auto'}:{position:'',top:'',left:'',width:'',height:'',transformOrigin:'',transform:'',overflow:''});
+  b.querySelectorAll('.rotb').forEach(x=>{x.hidden=!coarse;x.classList.toggle('on',!!m);x.setAttribute('aria-pressed',m?'true':'false');x.setAttribute('aria-label',['Turn sideways','Turn the other way','Turn upright'][m])})}}
+window.relayout=lay;
+addEventListener('resize',lay);addEventListener('orientationchange',()=>setTimeout(lay,250));
+let sensed=0,asked=false;
+function onTilt(b,g){if(b==null||g==null)return;let t=sensed;
+ if(Math.abs(g)>55&&Math.abs(b)<45)t=g>0?2:1;else if(Math.abs(b)>50&&Math.abs(g)<30)t=0;
+ if(t!==sensed){sensed=t;m=t;lay()}}
+addEventListener('deviceorientation',e=>onTilt(e.beta,e.gamma));
+addEventListener('pointerdown',()=>{if(asked)return;asked=true;try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission=='function')D.requestPermission().catch(()=>{})}catch(e){}},true);
+lay();document.addEventListener('DOMContentLoaded',lay)}
+</script>
+</head>
+<body>
+<div id="hud"><button id="mbtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b id="hl"></b><span id="hd"></span><span id="hh"></span><span id="hi"></span><span id="hs"></span><button id="bq" aria-label="Open inventory">Q bag</button></div>
+<div id="menu" hidden>
+<h1 id="title">Jumper</h1>
+<nav aria-label="Pick a level"><button id="pick1" aria-pressed="true">Level 1</button><button id="pick2" aria-pressed="false">Level 2</button><button id="pick3" aria-pressed="false">Level 3</button><button id="pick4" aria-pressed="false">Level 4</button><button id="pick5" aria-pressed="false">Level 5</button></nav>
+<div class="mrow"><button id="hn" type="button" aria-label="Change player name"></button><button id="htop" type="button">Top scores</button></div>
+<div class="mrow"><span id="ht"></span><span id="hb"></span></div>
+<p id="help">Move with arrows or WASD, jump with Space. Watch out for spikes and reach the star!</p>
+<button id="mclose" type="button">Back to the game</button>
+</div>
+<div id="stage">
+<canvas id="c" aria-label="Platformer game"></canvas>
+<div id="inv" class="over" role="dialog" aria-label="Inventory"><div>
+<h2>Inventory</h2>
+<div id="slots"></div>
+<p id="invmsg">Tap the + to get your hearts back.</p>
+<button id="invclose" class="main">Close (Q)</button>
+</div></div>
+<div id="nm" class="over" role="dialog" aria-labelledby="nmh"><div>
+<h2 id="nmh">Who's playing?</h2>
+<form id="nmf"><input id="nmi" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Your name">
+<div class="row"><button class="main" type="submit">Let's go!</button><button type="button" id="nmx">Cancel</button></div></form>
+<h3 id="toph">Top scores</h3><ol id="top"></ol><p id="topnote"></p>
+</div></div>
+<div id="xc" class="over" role="dialog" aria-labelledby="xch"><div>
+<h2 id="xch">Extra chance!</h2>
+<p id="xcmsg"></p>
+<div class="row"><button id="xcy" class="main">Pay 500 points</button><button id="xcn">No thanks</button></div>
+</div></div>
+<div id="win" class="over" role="dialog" aria-live="polite"><div>
+<div class="big">&#9733;</div>
+<h2 id="winhead">You got the star!</h2>
+<p id="winmsg"></p>
+<div class="row"><button id="next" class="main">Next: Level 2</button><button id="again">Play again</button></div>
+</div></div>
+</div>
+<div id="pad">
+<div><button id="bl" aria-label="Left">&#9664;</button><button id="br" aria-label="Right">&#9654;</button></div>
+<div><button id="bh" aria-label="Swing hammer">Hit</button><button id="bj" class="jump" aria-label="Jump">Jump</button></div>
+</div>
+<script>
+{
+const G = 2100, JUMP = 800, SPEED = 280, CUT = 2.2;
+const HERO_W = 30, HERO_H = 44, MAX_HEARTS = 3;
+
+// ---------- levels, traced from the drawings ----------
+const HL = 'rgba(205,214,60,.82)', HLD = '#c3cc3a', PEN = '#3d3f45';
+const BLUE = '#3f82cf', YEL = '#e2cf3a', RED = '#d8454a';
+const LEVELS = [
+  {
+    name: 'L:1', W: 1400, H: 1080, start: {x:345, y:920 - HERO_H},
+    hud: {color:RED, stars:5, filled:1}, hero: BLUE, look: 'crayon',
+    solids: [
+      {x:300,y:920,w:170,h:14},
+      {x:915,y:780,w:10,h:144},{x:1050,y:780,w:10,h:144},{x:915,y:910,w:145,h:14},
+      {x:335,y:485,w:55,h:14},{x:390,y:497,w:50,h:14},{x:440,y:509,w:50,h:14},{x:490,y:520,w:50,h:14},{x:540,y:530,w:410,h:14},
+      {x:860,y:460,w:10,h:70},
+      {x:505,y:230,w:360,h:90},
+      {x:30,y:330,w:10,h:194},{x:30,y:510,w:95,h:14}
+    ],
+    ledges: [
+      {x:130,y:1020,w:125},{x:480,y:850,w:150},{x:670,y:775,w:220},{x:1060,y:780,w:70},
+      {x:1190,y:705,w:65},{x:1040,y:650,w:145},{x:975,y:590,w:100},{x:175,y:592,w:110}
+    ],
+    spikes: [
+      {x:932,y:910,c:1},{x:957,y:910,c:1},{x:982,y:910,c:1},{x:1007,y:910,c:1},{x:1032,y:910,c:1},
+      ...[522,552,582,612,642,672,702,732,762,792,822,850].map(x => ({x, y:230, c:1}))
+    ],
+    star: {x:84, y:466, r:34},
+    lines: [
+      ...[
+        [[300,925],[470,916]],[[130,1028],[255,1013]],[[480,853],[630,846]],[[670,779],[890,770]],
+        [[1060,780],[1130,780]],[[1190,705],[1255,705]],[[1040,650],[1185,652]],[[975,590],[1075,592]],
+        [[175,592],[285,592]],
+        [[335,485],[390,489],[440,503],[500,524],[560,531],[950,530]],
+        [[865,460],[865,530]],
+        [[40,330],[40,512],[125,512]]
+      ].map(pts => ({pts, color:BLUE, w:7, kind:'crayon'})),
+      ...[
+        [[915,780],[915,912],[1060,912],[1060,780]],
+        [[505,320],[505,232],[865,232],[865,320],[505,320]]
+      ].map(pts => ({pts, color:YEL, w:6, kind:'crayon'}))
+    ]
+  },
+  {
+    name: 'L:2', W: 1330, H: 1040, start: {x:160, y:880 - HERO_H},
+    hud: {color:'#55575c', stars:5, filled:2}, hero: PEN, look: 'pencil',
+    solids: [
+      {x:130,y:880,w:125,h:14},{x:505,y:695,w:95,h:500},{x:600,y:745,w:140,h:500},
+      {x:740,y:715,w:195,h:500},{x:935,y:696,w:40,h:500},{x:975,y:677,w:40,h:500},
+      {x:1015,y:658,w:40,h:500},{x:1055,y:640,w:85,h:500},{x:286,y:345,w:12,h:95}
+    ],
+    ledges: [
+      {x:310,y:770,w:150},{x:975,y:612,w:55},{x:860,y:565,w:105},{x:765,y:520,w:85},
+      {x:645,y:475,w:110},{x:462,y:435,w:155},{x:295,y:440,w:150}
+    ],
+    spikes: [
+      {x:920,y:565},{x:705,y:475},{x:487,y:435},{x:563,y:435},
+      {x:615,y:745,pit:1},{x:643,y:745,pit:1},{x:671,y:745,pit:1},{x:699,y:745,pit:1},{x:725,y:745,pit:1}
+    ],
+    star: {x:385, y:300, r:38},
+    lines: [
+      [[130,880],[255,880]],[[310,770],[460,770]],[[975,612],[1030,612]],[[860,565],[965,565]],
+      [[765,520],[850,520]],[[645,475],[755,475]],[[462,435],[617,441]],
+      [[505,695],[600,695],[600,745],[740,745],[740,715],[935,715],[935,696],[975,696],[975,677],[1015,677],[1015,658],[1055,658],[1055,640],[1140,640]],
+      [[295,345],[295,440],[445,440]]
+    ].map(pts => ({pts, color:HL, w:10, kind:'hl'}))
+  },
+  {
+    name: 'L:3', W: 1440, H: 960, start: {x:150, y:855 - HERO_H},
+    hud: {color:'#2f3035', stars:5, filled:3}, hero: PEN, look: 'pen', boss: true,
+    mysteries: [{x:1340, y:540, r:28, give:'hammer'}],
+    bosses: [{kind:'cloud', name:'BOSS', hp:5, r:46, flinch:.6, x:590, y:395, arena:{x1:342, x2:845, top:130, floor:500}, cp:{x:770}}],
+    solids: [
+      {x:125,y:855,w:95,h:14},
+      {x:735,y:687,w:20,h:25},{x:755,y:667,w:20,h:45},{x:775,y:647,w:20,h:65},{x:795,y:627,w:20,h:85},{x:815,y:607,w:85,h:105},
+      {x:900,y:690,w:90,h:14},
+      {x:330,y:130,w:12,h:120},{x:330,y:250,w:12,h:250,gate:1},
+      {x:330,y:500,w:527,h:14},
+      {x:845,y:130,w:12,h:70},{x:845,y:330,w:12,h:170},
+      {x:75,y:275,w:10,h:224},{x:75,y:485,w:257,h:14}
+    ],
+    ledges: [
+      {x:285,y:803,w:75},{x:430,y:762,w:135},{x:610,y:707,w:110},
+      {x:985,y:595,w:70},{x:1100,y:600,w:65},{x:1195,y:590,w:50},{x:1285,y:600,w:110},
+      {x:885,y:525,w:80},{x:1025,y:488,w:50},{x:1085,y:438,w:55},{x:1005,y:385,w:50},{x:960,y:345,w:50},{x:900,y:280,w:90}
+    ],
+    spikes: [
+      {x:490,y:762},{x:655,y:707},
+      ...[912,934,956,978].map(x => ({x, y:690}))
+    ],
+    star: {x:190, y:440, r:34},
+    lines: [
+      [[125,855],[220,855]],[[285,803],[360,800]],[[430,762],[565,762]],[[610,707],[720,709]],
+      [[735,707],[735,687],[755,687],[755,667],[775,667],[775,647],[795,647],[795,627],[815,627],[815,607],[900,607]],
+      [[900,690],[990,690]],
+      [[985,595],[1055,595]],[[1100,600],[1165,600]],[[1195,590],[1245,590]],[[1285,600],[1395,600]],
+      [[885,525],[965,525]],[[1025,488],[1075,488]],[[1085,438],[1140,438]],[[1005,385],[1055,385]],[[960,345],[1010,345]],[[900,280],[990,280]],
+      [[336,130],[336,250]],{gate:1, pts:[[336,250],[336,500]]},
+      [[336,500],[851,500]],[[851,130],[851,200]],[[851,330],[851,500]],
+      [[80,275],[80,485],[332,485]]
+    ].map(p => Array.isArray(p) ? {pts:p, color:PEN, w:2.6, kind:'pen'} : {pts:p.pts, gate:1, color:PEN, w:2.6, kind:'pen'})
+  },
+  {
+    name: 'L:4', W: 1200, H: 1000, start: {x:30, y:960 - HERO_H},
+    hud: {color:'#2f3035', stars:5, filled:4}, hero: PEN, look: 'pen', boss: true, savePoint: true,
+    mysteries: [{x:140, y:826, r:26, give:'blaster'}, {x:536, y:598, r:22, give:'speed'}, {x:1000, y:150, r:26, give:'sword'}],
+    bosses: [
+      {kind:'seeker', name:'The Seeker', hp:10, r:32, flinch:.5, x:720, y:600, arena:{x1:238, x2:980, top:272, floor:848}, cp:{x:250}, bar:{x:250, y:290, w:560}},
+      {kind:'earth', name:'earth?', hp:12, r:40, flinch:.55, x:610, y:170, arena:{x1:290, x2:930, top:88, floor:272}, cp:{x:880}, bar:{x:300, y:98, w:520}}
+    ],
+    decor: [{kind:'smile', x:252, y:118, r:17}],
+    solids: [
+      {x:0,y:960,w:112,h:14},{x:112,y:888,w:64,h:200},{x:176,y:840,w:48,h:250},
+      {x:224,y:848,w:776,h:14},{x:228,y:272,w:10,h:520},
+      {x:980,y:272,w:10,h:486},{x:980,y:758,w:10,h:90,gate:1},
+      {x:224,y:272,w:776,h:12},
+      {x:336,y:748,w:64,h:100},{x:408,y:690,w:68,h:158},{x:496,y:640,w:80,h:208},
+      {x:990,y:848,w:210,h:14},
+      {x:280,y:80,w:660,h:10},{x:280,y:88,w:10,h:112},{x:280,y:200,w:10,h:72,gate:2},
+      {x:930,y:88,w:10,h:62},{x:930,y:200,w:10,h:72},
+      {x:720,y:220,w:44,h:52},{x:776,y:246,w:32,h:26},
+      {x:60,y:112,w:8,h:158},{x:60,y:112,w:160,h:8},{x:212,y:112,w:8,h:88},{x:60,y:260,w:160,h:10}
+    ],
+    ledges: [
+      {x:1090,y:760,w:80},{x:1010,y:672,w:70},{x:1100,y:600,w:70},{x:1032,y:536,w:100},{x:1056,y:444,w:104},
+      {x:1012,y:384,w:56},{x:1056,y:340,w:64},{x:1012,y:292,w:60},{x:1056,y:238,w:64},{x:940,y:200,w:100},
+      {x:152,y:280,w:90}
+    ],
+    spikes: [],
+    star: {x:122, y:205, r:30},
+    lines: [
+      [[0,960],[112,960],[112,888],[176,888],[176,840],[228,840]],
+      [[233,792],[233,272]],[[228,272],[1000,272]],[[985,272],[985,758]],{gate:1, pts:[[985,758],[985,848]]},[[228,848],[1200,848]],
+      [[336,848],[336,748],[400,748],[400,848]],[[408,848],[408,690],[476,690],[476,848]],[[496,848],[496,640],[576,640],[576,848]],
+      [[280,85],[940,85]],[[285,88],[285,200]],{gate:2, pts:[[285,200],[285,272]]},[[935,85],[935,150]],[[935,200],[935,272]],
+      [[720,272],[720,220],[730,220],[730,212],[742,212],[742,220],[752,220],[752,212],[764,212],[764,272]],[[776,272],[776,246],[808,246],[808,272]],
+      [[64,112],[64,265],[216,265]],[[60,116],[216,116],[216,200]],
+      [[1090,760],[1170,760]],[[1010,672],[1080,672]],[[1100,600],[1170,600]],[[1032,536],[1132,536]],[[1056,444],[1160,444]],
+      [[1012,384],[1068,384]],[[1056,340],[1120,340]],[[1012,292],[1072,292]],[[1056,238],[1120,238]],[[940,200],[1040,200]],[[152,280],[242,280]]
+    ].map(p => Array.isArray(p) ? {pts:p, color:PEN, w:2.6, kind:'pen'} : {pts:p.pts, gate:p.gate, color:PEN, w:2.6, kind:'pen'})
+  },
+  (() => {
+    const wind = [];
+    for (let i = 0; i < 14; i++) wind.push([1325 + (i*53)%110, 180 + i*64, 34 + (i*17)%22]);
+    for (let i = 0; i < 12; i++) wind.push([330 + i*80 + (i*29)%30, 40 + (i%3)*30, 36]);
+    for (let i = 0; i < 16; i++) wind.push([330 + (i*97)%400, 420 + (i*41)%150, 26 + (i*13)%16]);
+    for (let i = 0; i < 8; i++) wind.push([830 + (i*71)%330, 410 + (i*23)%90, 26]);
+    return {
+    name: 'L:5', W: 1500, H: 1180, start: {x:120, y:1100 - HERO_H},
+    hud: {color:'#2f3035', stars:5, filled:5}, hero: PEN, look: 'pen', boss: true, savePoint: true, exitable: true,
+    bosses: [
+      {kind:'blob', name:'Chomper', hp:6, r:40, flinch:.6, x:990, y:820, arena:{x1:800, x2:1290, top:634, floor:860}, cp:{x:1155}, bar:{x:830, y:662, w:300}},
+      {kind:'grump', name:'Mr. Grump', hp:8, r:30, flinch:.55, x:430, y:810, feet:860, arena:{x1:305, x2:800, top:634, floor:860}, cp:{x:740}, bar:{x:340, y:662, w:300}}
+    ],
+    coins: [{x:460,y:1010},{x:745,y:1000},{x:1070,y:990},{x:1185,y:955},{x:480,y:560},{x:620,y:575},{x:1020,y:575},{x:1240,y:585},{x:1130,y:315},{x:1010,y:255},{x:865,y:225}],
+    decor: [{kind:'flag', x:70, y:20, w:210, h:130}, {kind:'zig', x1:20, x2:300, y:430, a:90, n:8}, {kind:'wind', list:wind}],
+    solids: [
+      {x:40,y:1100,w:260,h:14},{x:300,y:1100,w:1000,h:14},
+      {x:300,y:140,w:10,h:880},{x:1290,y:140,w:10,h:974},{x:300,y:140,w:1000,h:10},
+      {x:300,y:860,w:900,h:14},{x:310,y:620,w:90,h:14,gate:2},{x:400,y:620,w:890,h:14},{x:300,y:380,w:900,h:14},
+      {x:795,y:1010,w:10,h:90},{x:795,y:634,w:10,h:226,gate:1},{x:795,y:470,w:10,h:150},{x:795,y:270,w:10,h:110},
+      {x:860,y:1078,w:40,h:22},{x:900,y:1056,w:40,h:44},{x:940,y:1034,w:60,h:66},
+      {x:560,y:800,w:60,h:60},{x:620,y:760,w:70,h:100},
+      {x:904,y:540,w:8,h:80},{x:986,y:540,w:8,h:80},{x:1054,y:540,w:8,h:80},{x:1150,y:540,w:8,h:80},
+      {x:1100,y:350,w:60,h:30},{x:1040,y:320,w:60,h:60},{x:980,y:290,w:60,h:90},{x:920,y:260,w:60,h:120}
+    ],
+    ledges: [
+      {x:420,y:1045,w:80},{x:540,y:985,w:160},{x:1150,y:1000,w:70},{x:1220,y:920,w:70},
+      {x:310,y:740,w:80},{x:700,y:545,w:70},{x:1200,y:500,w:80},{x:812,y:260,w:108}
+    ],
+    spikes: [
+      {x:660,y:985},
+      ...[1035,1057,1079,1101,1123].map(x => ({x, y:1100})),
+      ...[922,946,970,1074,1100,1126].map(x => ({x, y:620}))
+    ],
+    star: {x:540, y:300, r:50},
+    lines: [
+      [[40,1100],[300,1100]],
+      [[305,145],[305,1020]],[[300,1100],[1295,1100]],[[1295,145],[1295,1100]],[[300,145],[1300,145]],
+      [[305,860],[1200,860]],{gate:2, pts:[[305,620],[400,620]]},[[400,620],[1295,620]],[[305,380],[1200,380]],
+      [[800,1010],[800,1100]],{gate:1, pts:[[800,634],[800,860]]},[[800,470],[800,620]],[[800,270],[800,380]],
+      [[420,1045],[500,1045]],[[540,985],[700,985]],
+      [[860,1100],[860,1078],[900,1078],[900,1056],[940,1056],[940,1034],[1000,1034],[1000,1100]],
+      [[1150,1000],[1220,1000]],[[1220,920],[1290,920]],
+      [[560,860],[560,800],[620,800]],[[620,860],[620,760],[690,760],[690,860]],
+      [[310,740],[390,740]],
+      [[700,545],[770,545]],[[908,540],[908,620]],[[990,540],[990,620]],[[1058,540],[1058,620]],[[1154,540],[1154,620]],
+      [[1200,500],[1280,500]],
+      [[1160,380],[1160,350],[1100,350],[1100,320],[1040,320],[1040,290],[980,290],[980,260],[920,260],[920,380]],
+      [[812,260],[920,260]]
+    ].map(p => Array.isArray(p) ? {pts:p, color:PEN, w:2.6, kind:'pen'} : {pts:p.pts, gate:p.gate, color:PEN, w:2.6, kind:'pen'})
+    };
+  })()
+];
+
+let lv = 0, L = LEVELS[0];
+const S = {};
+function reset(full){
+  if (full){
+    S.tries = 1; S.time = 0; S.cp = null; S.hammer = false; S.blaster = false; S.sword = false; S.fast = false; S.weapon = null;
+    S.potions = 1; S.got = []; S.coins = [];
+    S.bosses = (L.bosses || []).map(b => Object.assign({}, b, {max:b.hp, flinch0:b.flinch, t:0, flinch:0, dead:false, poof:0, cool:0, ex:b.x, ey:b.y}));
+    S.boss = S.bosses[0] || {dead:true, poof:9, arena:{x1:0, x2:0, top:0, floor:0}};
+    S.inArena = false; S.msg = null;
+  }
+  const p = S.cp || L.start;
+  S.x = p.x; S.y = p.y; S.vx = 0; S.vy = 0; S.ground = true;
+  S.coyote = 0; S.buffer = 0; S.face = S.cp ? -1 : 1; S.mode = 'play'; S.deadT = 0; S.land = 0; S.walk = 0;
+  if (S.hearts == null || S.hearts <= 0) S.hearts = MAX_HEARTS;
+  S.invul = 0; S.knock = 0; S.swing = 0; S.swingCD = 0; S.shots = []; S.rocks = []; S.offered = false;
+}
+
+const hit = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+const box = () => ({x:S.x,y:S.y,w:HERO_W,h:HERO_H});
+const circRect = (cx, cy, r, b) => { const nx = Math.max(b.x, Math.min(cx, b.x+b.w)), ny = Math.max(b.y, Math.min(cy, b.y+b.h)); return (cx-nx)**2 + (cy-ny)**2 < r*r; };
+const bossDead = g => !!(S.bosses[g-1] && S.bosses[g-1].dead);
+const allDead = () => S.bosses.every(b => b.dead);
+const solidsNow = () => L.solids.filter(s => !(s.gate && bossDead(s.gate)));
+const say = (text, t) => { S.msg = {text, t: t || 2.5}; };
+// ---------- score ----------
+let score = 0, best = 0, pops = [], player = '', bests = {};
+try { player = localStorage.getItem('jumperName') || ''; bests = JSON.parse(localStorage.getItem('jumperBests') || '{}') || {}; } catch(_) {}
+try { const old = +localStorage.getItem('jumperBest') || 0; if (old && !Object.keys(bests).length) bests['Player'] = old; } catch(_) {}
+const who = () => player || 'Player';
+const loadBest = () => { best = +bests[who()] || 0; };
+loadBest();
+function addScore(n, x, y){
+  score += n; pops.push({text: '+' + n, x: x == null ? S.x + HERO_W/2 : x, y: y == null ? S.y - 10 : y, t: 1.2});
+  if (score > best){ best = score; bests[who()] = best; try { localStorage.setItem('jumperBests', JSON.stringify(bests)); } catch(_) {} queuePush(who()); }
+}
+
+// first level after the last boss before this one: where you go back to when out of hearts
+function segStart(i){ for (let j = i - 1; j >= 0; j--) if (LEVELS[j].boss) return j + 1; return 0; }
+
+function die(cost){
+  if (S.mode !== 'play') return;
+  S.hearts = Math.max(0, S.hearts - (cost == null ? 1 : cost));
+  S.mode = 'dead'; S.deadT = S.hearts <= 0 ? 1.4 : 0.7; S.dx = S.x; S.dy = S.y; beep(180, .18, 'sawtooth');
+  if (S.hearts === 1) say(L.boss && S.potions > 0 ? 'Last heart! Press Q and use the +' : 'Last heart! Be careful', 2.5);
+}
+
+function hitBoss(dmg){
+  const B = S.boss;
+  if (B.dead || B.flinch > 0) return false;
+  B.hp -= dmg || 1; B.flinch = B.flinch0 || 0.6; beep(300, .12, 'square'); addScore(100*(dmg || 1), B.x, B.y - B.r - 10);
+  if (B.hp <= 0){
+    B.hp = 0; B.dead = true; B.poof = 0; addScore(500, B.x, B.y - B.r - 40); S.rocks = [];
+    [520, 660, 780, 990].forEach((f,i) => setTimeout(() => beep(f, .15, 'triangle'), i*110));
+    if (allDead()) say(S.bosses.length > 1 ? 'You beat ' + B.name + '! The star is open!' : 'You beat the boss! The star is open!', 3.5);
+    else say('You beat ' + B.name + '! A door opened', 3.5);
+  }
+  return true;
+}
+
+function hurt(fromX){
+  if (S.invul > 0) return;
+  S.hearts--; S.invul = 1.3; S.knock = 0.3; beep(140, .15, 'sawtooth');
+  S.vx = (S.x + HERO_W/2 < (fromX == null ? S.boss.x : fromX) ? -1 : 1) * 330; S.vy = -430; S.ground = false;
+  if (S.hearts <= 0) die(0);
+  else if (S.hearts === 1 && S.potions > 0) say('Low on hearts! Press Q and use the +', 2.5);
+}
+
+// circles that can be hit, and circles that hurt you
+function bossParts(B){
+  if (B.kind === 'grump') return [{x:B.x, y:B.feet-80, r:20}, {x:B.x, y:B.feet-40, r:22}];
+  if (B.kind === 'seeker') return [{x:B.x-52, y:B.y, r:B.r}, {x:B.x, y:B.y, r:B.r}, {x:B.x+52, y:B.y, r:B.r}, {x:B.ex, y:B.ey, r:17, eye:1}];
+  return [{x:B.x, y:B.y, r:B.r}];
+}
+const weaponName = () => ({hammer:'hammer', sword:'sword', blaster:'blaster'})[S.weapon] || '';
+function bossIntro(B){
+  const key = coarse ? 'Tap Hit' : 'Press Space';
+  if (B.kind === 'blob') return B.name + '! Jump on its head when it lands';
+  if (B.kind === 'grump') return B.name + '! Stomp on his head!';
+  if (B.kind === 'seeker') return B.name + '! ' + (S.blaster ? key + ' to shoot it' : 'Jump on its back!');
+  if (B.kind === 'earth') return B.name + ' Watch out for falling rocks! ' + (S.weapon ? key + ' to use your ' + weaponName() : '');
+  return S.hammer ? 'Boss fight! ' + key + ' to swing' : 'Boss fight! Jump on its head!';
+}
+
+function bossMove(B, dt){
+  if (B.kind === 'seeker'){
+    B.x = 715 + 150*Math.sin(B.t*0.5);
+    B.y = 564 + 8*Math.sin(B.t*2);
+    // the stalk eye: hovers above, then dives at you every few seconds
+    const cyc = B.t % 4.6, hx = B.x - 95, hy = 400 + 12*Math.sin(B.t*1.7);
+    if (cyc < 3){ B.ex = hx; B.ey = hy; B.aim = null; }
+    else {
+      if (!B.aim) B.aim = {x:S.x + HERO_W/2, y:S.y + HERO_H/2};
+      const k = Math.sin((cyc - 3)/1.6*Math.PI);
+      B.ex = hx + (B.aim.x - hx)*k; B.ey = hy + (B.aim.y - hy)*k;
+    }
+  } else if (B.kind === 'blob'){
+    const cyc = B.t % 2.2, h = cyc < 1.1 ? Math.sin(cyc/1.1*Math.PI)*95 : 0;
+    B.x = 990 + 110*Math.sin(B.t*0.7); B.y = B.arena.floor - B.r - h;
+  } else if (B.kind === 'grump'){
+    const A = B.arena, d = S.x + HERO_W/2 - B.x;
+    if (Math.abs(d) > 6){ const nx = Math.max(A.x1 + 30, Math.min(A.x1 + 220, B.x + Math.sign(d)*80*dt)); B.walk = (B.walk || 0) + Math.abs(nx - B.x); B.x = nx; B.face = Math.sign(d); }
+    const cyc = B.t % 3.2, jump = cyc > 2.4 ? Math.sin((cyc - 2.4)/0.8*Math.PI)*120 : 0;
+    B.feet = A.floor - jump; B.y = B.feet - 50;
+  } else if (B.kind === 'earth'){
+    const cyc = B.t % 4.2, swoop = cyc > 3 ? Math.sin((cyc - 3)/1.2*Math.PI) : 0;
+    B.x = 600 + 230*Math.sin(B.t*0.65);
+    B.y = 165 + 10*Math.sin(B.t*2.3) + swoop*58;
+    B.cool -= dt;
+    if (B.cool <= 0){ B.cool = 2.6; S.rocks.push({x:B.x, y:B.y + B.r, vy:60}); }
+  } else {
+    const cyc = B.t % 5, swoop = cyc > 3.6 ? Math.sin((cyc - 3.6)/1.4*Math.PI) : 0;
+    B.x = 590 + 170*Math.sin(B.t*0.6);
+    B.y = 395 + 12*Math.sin(B.t*2.1) + swoop*62;
+  }
+}
+
+function bossStep(dt, inp){
+  for (const b of S.bosses){
+    const A = b.arena;
+    if (b !== S.boss || !S.inArena){
+      if (!b.dead && S.x > A.x1 + 8 && S.x + HERO_W < A.x2 - 8 && S.y > A.top && S.y < A.floor){
+        S.boss = b; S.inArena = true; S.cp = {x:b.cp.x, y:A.floor - HERO_H};
+        say(bossIntro(b), 2.8);
+      }
+    }
+  }
+  if (L.exitable && S.inArena && !S.boss.dead){
+    const A = S.boss.arena;
+    if (S.y > A.floor + 10 || S.x + HERO_W < A.x1 || S.x > A.x2) S.inArena = false;
+  }
+  const B = S.boss;
+  if (B.dead){ B.poof += dt; return; }
+  if (!S.inArena) return;
+  if (B.flinch > 0) B.flinch -= dt; else B.t += dt;
+  bossMove(B, dt);
+  const parts = bossParts(B);
+  if (S.swingHit){
+    S.swingHit = false;
+    const reach = S.weapon === 'sword' ? 90 : 66;
+    const rx = S.face > 0 ? S.x + HERO_W/2 : S.x + HERO_W/2 - reach;
+    if (parts.some(c => circRect(c.x, c.y, c.r, {x:rx, y:S.y-46, w:reach, h:HERO_H+46}))) hitBoss(S.weapon === 'sword' ? 2 : 1);
+  }
+  if (S.mode !== 'play') return;
+  const hb = {x:S.x+3, y:S.y+2, w:HERO_W-6, h:HERO_H-4};
+  for (const c of parts){
+    if (!circRect(c.x, c.y, c.r*0.85, hb)) continue;
+    if (!c.eye && S.vy > 0 && S.invul <= 0 && S.y + HERO_H < c.y - c.r*0.15){ hitBoss(1); S.vy = -680; S.ground = false; }
+    else hurt(c.x);
+    break;
+  }
+}
+
+function shoot(){
+  S.swing = 0.12; S.swingCD = 0.28; beep(760, .05, 'square');
+  let vx = S.face*720, vy = 0;
+  const x = S.x + HERO_W/2 + S.face*24, y = S.y + 20;
+  // a little aim help: if the boss is ahead of you, the shot curves toward it
+  if (S.inArena && !S.boss.dead){
+    const t = bossParts(S.boss).filter(c => (c.x - x)*S.face > 0).sort((a, b) => Math.hypot(a.x-x, a.y-y) - Math.hypot(b.x-x, b.y-y))[0];
+    if (t && Math.abs(t.y - y) < Math.abs(t.x - x)*1.3){ const d = Math.hypot(t.x - x, t.y - y); vx = (t.x - x)/d*720; vy = (t.y - y)/d*720; }
+  }
+  S.shots.push({x, y, vx, vy, t:0.9});
+}
+
+function updShots(dt, solids){
+  for (const sh of S.shots){
+    sh.x += sh.vx*dt; sh.y += sh.vy*dt; sh.t -= dt;
+    if (solids.some(o => sh.x > o.x && sh.x < o.x + o.w && sh.y > o.y && sh.y < o.y + o.h)) sh.t = 0;
+    if (sh.t > 0 && S.inArena && !S.boss.dead && bossParts(S.boss).some(c => Math.hypot(c.x - sh.x, c.y - sh.y) < c.r + 6)){ sh.t = 0; hitBoss(1); }
+  }
+  S.shots = S.shots.filter(sh => sh.t > 0);
+  const A = S.boss.arena;
+  for (const r of S.rocks){
+    r.vy += 900*dt; r.y += r.vy*dt;
+    if (r.y > A.floor - 8 || solids.some(o => r.x > o.x && r.x < o.x + o.w && r.y + 8 > o.y && r.y < o.y + o.h)) r.gone = true;
+    else if (S.mode === 'play' && circRect(r.x, r.y, 9, {x:S.x+4, y:S.y+3, w:HERO_W-8, h:HERO_H-4})){ r.gone = true; hurt(r.x); }
+  }
+  S.rocks = S.rocks.filter(r => !r.gone);
+}
+
+function step(dt, inp){
+  if (S.mode === 'win' || S.paused) return;
+  if (S.msg){ S.msg.t -= dt; if (S.msg.t <= 0) S.msg = null; }
+  pops.forEach(p => { p.t -= dt; p.y -= 40*dt; }); pops = pops.filter(p => p.t > 0);
+  if (S.mode === 'dead'){
+    S.deadT -= dt;
+    if (S.deadT <= 0){
+      if (S.hearts <= 0 && !S.offered){ S.offered = true; openExtra(); return; }
+      if (S.hearts <= 0 && L.savePoint && S.bosses.some(b => b.dead) && S.cp){
+        S.tries++; S.hearts = MAX_HEARTS; reset(false); say('Hearts refilled! Beaten bosses stay beaten', 2.8);
+      }
+      else if (S.hearts <= 0){
+        const back = segStart(lv);
+        const lost = score; score = 0; pops = [];
+        if (back !== lv){ setLevel(back); S.hearts = MAX_HEARTS; say('Out of hearts! Score was ' + lost + '. Back to Level ' + (back+1), 3); }
+        else { const t = S.tries + 1; reset(true); S.tries = t; S.hearts = MAX_HEARTS; say('Hearts refilled. Starting the level over!', 2.5); }
+      }
+      else { S.tries++; reset(false); }
+    }
+    return;
+  }
+  const solids = solidsNow();
+  S.time += dt;
+  S.invul = Math.max(0, S.invul - dt); S.swing = Math.max(0, S.swing - dt); S.swingCD = Math.max(0, S.swingCD - dt);
+  const dir = S.knock > 0 ? 0 : (inp.r?1:0) - (inp.l?1:0);
+  if (S.knock > 0) S.knock -= dt;
+  else {
+    if (dir) S.face = dir;
+    const target = dir * SPEED * (S.fast ? 1.4 : 1), acc = S.ground ? 2600 : 1800;
+    if (S.vx < target) S.vx = Math.min(target, S.vx + acc*dt);
+    else if (S.vx > target) S.vx = Math.max(target, S.vx - acc*dt);
+  }
+  if (inp.ap){
+    inp.ap = false;
+    if (S.weapon === 'blaster' && S.swingCD <= 0) shoot();
+    else if (S.weapon && S.swingCD <= 0){ S.swing = 0.25; S.swingCD = 0.32; S.swingHit = true; beep(S.weapon === 'sword' ? 520 : 420, .05, 'triangle'); }
+  }
+
+  if (inp.jp) S.buffer = 0.14; else S.buffer -= dt;
+  inp.jp = false;
+  if (S.ground) S.coyote = 0.1; else S.coyote -= dt;
+  if (S.buffer > 0 && S.coyote > 0){
+    S.vy = -(S.fast ? 860 : JUMP); S.buffer = 0; S.coyote = 0; S.ground = false; beep(520, .08, 'square');
+  }
+  S.vy += G * dt * (S.vy < 0 && !inp.j && S.knock <= 0 ? CUT : 1);
+  if (S.vy > 1100) S.vy = 1100;
+
+  const wasGround = S.ground;
+  S.x += S.vx * dt;
+  for (const s of solids){
+    if (!hit(box(), s)) continue;
+    const feet = S.y + HERO_H;
+    if (wasGround && s.y >= feet - 22 && s.y < feet && !solids.some(o => o!==s && hit({x:S.x,y:s.y-HERO_H,w:HERO_W,h:HERO_H}, o))){
+      S.y = s.y - HERO_H; continue;
+    }
+    if (S.vx > 0) S.x = s.x - HERO_W; else if (S.vx < 0) S.x = s.x + s.w;
+    S.vx = 0;
+  }
+  if (S.x < 0){ S.x = 0; S.vx = 0; }
+  if (S.x > L.W - HERO_W){ S.x = L.W - HERO_W; S.vx = 0; }
+
+  const prevFeet = S.y + HERO_H;
+  S.y += S.vy * dt;
+  const was = S.ground; S.ground = false;
+  for (const s of solids){
+    if (!hit(box(), s)) continue;
+    if (S.vy >= 0){ S.y = s.y - HERO_H; S.vy = 0; S.ground = true; }
+    else { S.y = s.y + s.h; S.vy = 0; }
+  }
+  if (S.vy >= 0){
+    for (const p of L.ledges){
+      const feet = S.y + HERO_H;
+      if (S.x + HERO_W > p.x + 2 && S.x < p.x + p.w - 2 && prevFeet <= p.y + 1 && feet >= p.y){
+        S.y = p.y - HERO_H; S.vy = 0; S.ground = true;
+      }
+    }
+  }
+  if (S.ground && !was) S.land = 0.15;
+  S.land = Math.max(0, S.land - dt);
+  S.walk += Math.abs(S.vx) * dt;
+
+  const hb = {x:S.x+3,y:S.y+3,w:HERO_W-6,h:HERO_H-3};
+  for (const k of L.spikes){
+    if (hit(hb, {x:k.x-4,y:k.y-12,w:8,h:12})) { die(); return; }
+  }
+  if (S.y > L.H + 60){ die(); return; }
+  const cx = S.x + HERO_W/2, cy = S.y + HERO_H/2;
+  (L.mysteries || []).forEach((m, i) => {
+    if (S.got[i] || Math.hypot(cx - m.x, cy - m.y) >= m.r + 18) return;
+    S.got[i] = true; addScore(250, m.x, m.y - 40);
+    [700, 880, 1050].forEach((f,k) => setTimeout(() => beep(f, .1, 'triangle'), k*80));
+    const key = coarse ? 'Tap Hit' : 'Press Space';
+    if (m.give === 'speed'){ S.fast = true; say('Speed boost! You run faster and jump higher', 3.2); return; }
+    S[m.give] = true; S.weapon = m.give; S.potions++;
+    const jk = coarse ? '' : ' (jump with Up or W)';
+    if (m.give === 'hammer') say('You found a hammer and a + ! ' + key + ' to swing' + jk, 3.6);
+    if (m.give === 'blaster') say('You found a blaster and a + ! ' + key + ' to shoot' + jk, 3.6);
+    if (m.give === 'sword') say('You found a sword and a + ! It hits twice as hard. ' + key + ' to swing' + jk, 3.6);
+  });
+  (L.coins || []).forEach((c, i) => {
+    if (S.coins[i] || Math.hypot(cx - c.x, cy - c.y) >= 26) return;
+    S.coins[i] = true; addScore(50, c.x, c.y - 20); beep(990, .06, 'triangle');
+  });
+  if (L.boss){ updShots(dt, solids); bossStep(dt, inp); S.swingHit = false; if (S.mode !== 'play') return; }
+  const st = L.star;
+  if ((!L.boss || allDead()) && Math.hypot(cx - st.x, cy - st.y) < st.r + 14){
+    S.mode = 'win'; onWin();
+  }
+}
+
+// ---------- drawing ----------
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let cw = 0, ch = 0, dpr = 1, scale = 1, camX = 0, camY = 0, seed = 0, camInit = false;
+function resize(){
+  const r = {width: cv.clientWidth, height: cv.clientHeight};
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = r.width; ch = r.height;
+  cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+}
+const rnd = (i) => { const v = Math.sin(i*127.1 + seed*311.7) * 43758.5453; return v - Math.floor(v); };
+
+function sketch(pts, color, width, wob, id, passes){
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const n = passes || 2;
+  for (let pass = 0; pass < n; pass++){
+    ctx.beginPath();
+    pts.forEach((p,i) => {
+      const jx = (rnd(id*31+i*7+pass*101)-.5)*wob, jy = (rnd(id*17+i*13+pass*57)-.5)*wob;
+      if (i) {
+        const q = pts[i-1];
+        const mx = (q[0]+p[0])/2 + (rnd(id+i*3+pass)-.5)*wob, my = (q[1]+p[1])/2 + (rnd(id+i*5+pass)-.5)*wob;
+        ctx.quadraticCurveTo(mx, my, p[0]+jx, p[1]+jy);
+      } else ctx.moveTo(p[0]+jx, p[1]+jy);
+    });
+    ctx.globalAlpha = n > 2 ? .5 : (pass ? .55 : 1);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function crayon(pts, color, width, id){
+  ctx.save();
+  ctx.setLineDash([14, 3, 6, 2]);
+  sketch(pts, color, width*.55, 3, id, 3);
+  ctx.setLineDash([]);
+  sketch(pts, color, width*.3, 2, id+7, 2);
+  ctx.restore();
+}
+
+function starPath(x, y, r, rot){
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++){
+    const a = rot - Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*.45 : r;
+    ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr);
+  }
+  ctx.closePath();
+}
+
+function drawSpike(k, i){
+  if (k.c){
+    const pts = [[k.x-11,k.y],[k.x,k.y-22],[k.x+11,k.y]];
+    ctx.fillStyle = 'rgba(226,207,58,.35)';
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]); ctx.lineTo(pts[2][0],pts[2][1]); ctx.fill();
+    crayon(pts, YEL, 6, 700+i);
+  } else if (k.pit){
+    ctx.fillStyle = 'rgba(205,214,60,.45)';
+    ctx.beginPath(); ctx.moveTo(k.x-10,k.y); ctx.lineTo(k.x,k.y-20); ctx.lineTo(k.x+10,k.y); ctx.fill();
+    sketch([[k.x-10,k.y],[k.x,k.y-20],[k.x+10,k.y]], HLD, 4, 2, 300+i);
+    sketch([[k.x-10,k.y],[k.x,k.y-20],[k.x+10,k.y]], PEN, 1.6, 1.5, 400+i);
+  } else {
+    const pts = [[k.x-8,k.y],[k.x-1,k.y-18],[k.x+1,k.y-18],[k.x+8,k.y]];
+    ctx.fillStyle = '#d9d9d4';
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.fill();
+    sketch(pts, PEN, 2, 1.5, 500+i);
+  }
+}
+
+function drawHammer(x, y, ang){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  sketch([[0,0],[0,-30]], '#6b4a2b', 4, .8, 950);
+  ctx.fillStyle = '#9aa0a8'; ctx.fillRect(-11, -42, 22, 13);
+  sketch([[-11,-42],[11,-42],[11,-29],[-11,-29],[-11,-42]], PEN, 2, .8, 951);
+  ctx.restore();
+}
+
+function drawSword(x, y, ang){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = '#dfe3e8'; ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(-3, -46); ctx.lineTo(0, -52); ctx.lineTo(3, -46); ctx.lineTo(3, -12); ctx.fill();
+  sketch([[-3,-12],[-3,-46],[0,-52],[3,-46],[3,-12]], PEN, 1.8, .6, 952);
+  sketch([[-10,-12],[10,-12]], PEN, 3, .6, 953);
+  sketch([[0,-12],[0,2]], '#6b4a2b', 4, .5, 954);
+  ctx.restore();
+}
+function drawBlaster(x, y, f){
+  ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
+  ctx.fillStyle = '#8d949c'; ctx.fillRect(-2, -6, 22, 8); ctx.fillRect(-2, 0, 7, 10);
+  sketch([[-2,-6],[20,-6],[20,2],[5,2],[5,10],[-2,10],[-2,-6]], PEN, 1.8, .6, 955);
+  ctx.restore();
+}
+function drawHero(){
+  const C = L.hero;
+  let x = S.x, y = S.y;
+  const sq = S.land > 0 ? S.land/0.15 : 0;
+  if (S.invul > 0 && Math.floor(S.invul*12) % 2) return;
+  ctx.save();
+  if (S.mode === 'dead'){
+    const k = 1 - S.deadT/0.7;
+    ctx.globalAlpha = 1 - k; ctx.translate(S.dx + HERO_W/2, S.dy + HERO_H/2 - k*40);
+    ctx.rotate(k*3); ctx.translate(-(HERO_W/2), -(HERO_H/2)); x = 0; y = 0;
+  }
+  const bob = S.ground && Math.abs(S.vx) > 20 ? Math.abs(Math.sin(S.walk/14))*2 : 0;
+  const bw = 34 + sq*6, bh = 38 - sq*6;
+  const bx = x + HERO_W/2 - bw/2, by = y + HERO_H - bh - bob;
+  const f = S.face;
+  if (S.weapon === 'hammer' || S.weapon === 'sword'){
+    const p = S.swing > 0 ? 1 - S.swing/0.25 : 0;
+    const ang = f * (S.swing > 0 ? (-0.9 + p*2.6) : 0.35);
+    (S.weapon === 'sword' ? drawSword : drawHammer)(bx + bw/2 + f*(bw/2 + 2), by + bh*.7, ang);
+  } else if (S.weapon === 'blaster') drawBlaster(bx + bw/2 + f*(bw/2 + 4 - (S.swing > 0 ? 4 : 0)), by + bh*.55, f);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
+  sketch([[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]], C, 2.4, 1.6, 900);
+  const ex = bx + bw/2 + f*3;
+  ctx.fillStyle = L.look === 'crayon' ? C : '#2a2b2f';
+  ctx.beginPath(); ctx.ellipse(ex-7, by+13, 3.6, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ex+7, by+13, 3.6, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(ex-6, by+11, 1.3, 0, 7); ctx.arc(ex+8, by+11, 1.3, 0, 7); ctx.fill();
+  ctx.strokeStyle = C; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ex, by+21, 8, .15*Math.PI, .85*Math.PI); ctx.stroke();
+  if (L.look === 'pencil') ctx.strokeRect(ex+1, by+28.5, 3.5, 3);
+  const hy = by - 1;
+  sketch([[bx-7,hy],[bx+bw+7,hy]], C, 2.6, 1.2, 910);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx+bw/2-8, hy-15, 16, 15);
+  sketch([[bx+bw/2-8,hy],[bx+bw/2-8,hy-15],[bx+bw/2+8,hy-15],[bx+bw/2+8,hy]], C, 2.2, 1.2, 920);
+  if (L.look === 'pencil'){
+    const sway = S.mode === 'play' ? -S.vx/90 : 0;
+    sketch([[bx+bw/2,hy-15],[bx+bw/2+sway,hy-34]], C, 1.8, 1, 930);
+    ctx.strokeStyle = C; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx+bw/2+sway, hy-39, 5.5, 0, Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawStar(t){
+  const st = L.star, locked = L.boss && !allDead();
+  const s = locked ? 1 : 1 + Math.sin(t*3)*.06, rot = locked ? 0 : Math.sin(t*1.6)*.12;
+  if (L.look === 'crayon' || L.look === 'pen'){
+    if (!locked){ ctx.fillStyle = 'rgba(240,214,30,.6)'; starPath(st.x, st.y, st.r*s, rot); ctx.fill(); }
+    const pts = []; for (let i = 0; i <= 10; i++){ const a = rot - Math.PI/2 + i*Math.PI/5, rr = i%2 ? st.r*.45 : st.r; pts.push([st.x + Math.cos(a)*rr*s, st.y + Math.sin(a)*rr*s]); }
+    if (L.look === 'crayon') crayon(pts, BLUE, 6, 800); else sketch(pts, locked ? '#8a8c92' : PEN, 2.4, 1.5, 800);
+    if (locked) return;
+  } else {
+    ctx.save(); ctx.translate(st.x, st.y); ctx.scale(s, s);
+    ctx.fillStyle = '#f0d61e'; starPath(0, 0, st.r, rot); ctx.fill();
+    ctx.strokeStyle = '#b89d00'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(176,150,0,.8)'; ctx.lineWidth = 2; starPath(0, 0, st.r*.45, rot); ctx.stroke();
+    ctx.restore();
+  }
+  for (let i = 0; i < 4; i++){
+    const a = t*1.3 + i*Math.PI/2, d = st.r + 20 + Math.sin(t*4+i)*6;
+    ctx.fillStyle = 'rgba(232,201,22,' + (.5 + .5*Math.sin(t*5+i)) + ')';
+    starPath(st.x + Math.cos(a)*d, st.y + Math.sin(a)*d, 6, 0); ctx.fill();
+  }
+}
+
+function drawMystery(t){
+  (L.mysteries || []).forEach((m, i) => {
+    if (S.got[i]) return;
+    const y = m.y + Math.sin(t*2.5 + i)*5;
+    ctx.fillStyle = m.give === 'speed' ? 'rgba(150,210,255,.5)' : 'rgba(255,240,140,.5)'; ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 7); ctx.fill();
+    const pts = []; for (let k = 0; k <= 14; k++){ const a = k/14*Math.PI*2; pts.push([m.x + Math.cos(a)*m.r, y + Math.sin(a)*m.r]); }
+    sketch(pts, PEN, 2.4, 2, 960 + i);
+    if (m.give === 'speed'){
+      [-6, 6].forEach((o, k) => { sketch([[m.x-11,y+o],[m.x+10,y+o]], PEN, 2, .6, 965+k); sketch([[m.x+4,y+o-5],[m.x+10,y+o],[m.x+4,y+o+5]], PEN, 2, .6, 967+k); });
+      return;
+    }
+    ctx.fillStyle = PEN; ctx.font = '34px "Gochi Hand", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', m.x, y + 2); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (m.give === 'blaster') drawBlaster(m.x - 9, y - m.r - 14, 1);
+    if (m.give === 'sword') drawSword(m.x, y - m.r - 4, 0);
+  });
+}
+
+function drawBossBar(B){
+  const A = B.arena;
+  if (B.bar){
+    const bx = B.bar.x, by = B.bar.y, bw = B.bar.w, bh = 26;
+    ctx.font = '22px "Gochi Hand", sans-serif';
+    const lab = ctx.measureText(B.name).width + 22, fillW = (bw - lab - 6) * Math.max(0, B.hp) / B.max;
+    ctx.fillStyle = '#fff'; ctx.fillRect(bx, by, bw, bh);
+    ctx.save(); ctx.beginPath(); ctx.rect(bx + lab, by + 3, fillW, bh - 6); ctx.clip();
+    ctx.strokeStyle = '#2a2b2f'; ctx.lineWidth = 2.4;
+    for (let i = -30; i < bw; i += 6){ ctx.beginPath(); ctx.moveTo(bx + lab + i, by + bh); ctx.quadraticCurveTo(bx + lab + i + 2, by, bx + lab + i + 8, by + 2); ctx.stroke(); }
+    ctx.restore();
+    sketch([[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]], PEN, 2.2, 1.4, 974);
+    sketch([[bx+lab,by],[bx+lab,by+bh]], PEN, 2, 1, 975);
+    ctx.fillStyle = PEN; ctx.textBaseline = 'middle'; ctx.fillText(B.name, bx + 10, by + bh/2 + 1);
+    ctx.font = '15px "Gochi Hand", sans-serif'; ctx.fillText('name:', bx + 4, by - 9);
+    ctx.font = '18px "Gochi Hand", sans-serif'; ctx.fillText('HP', bx + lab + 70, by + bh + 14); ctx.textBaseline = 'alphabetic';
+    return;
+  }
+  // health bar across the arena top, like the drawing
+  const bx = A.x1 + 8, bw = A.x2 - A.x1 - 16, by = A.top - 24, bh = 26;
+  ctx.fillStyle = '#fff'; ctx.fillRect(bx, by, bw, bh);
+  const lab = 70, fillW = (bw - lab - 6) * Math.max(0, B.hp) / B.max;
+  ctx.save(); ctx.beginPath(); ctx.rect(bx + lab, by + 3, fillW, bh - 6); ctx.clip();
+  ctx.strokeStyle = '#2a2b2f'; ctx.lineWidth = 2.4;
+  for (let i = -30; i < bw; i += 5){ ctx.beginPath(); ctx.moveTo(bx + lab + i, by + bh); ctx.lineTo(bx + lab + i + 14, by); ctx.stroke(); }
+  ctx.restore();
+  sketch([[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]], PEN, 2.2, 1.4, 970);
+  sketch([[bx+lab,by],[bx+lab,by+bh]], PEN, 2, 1, 971);
+  ctx.fillStyle = PEN; ctx.font = '22px "Gochi Hand", sans-serif'; ctx.textBaseline = 'middle';
+  ctx.fillText('BOSS', bx + 8, by + bh/2 + 1);
+  ctx.font = '20px "Gochi Hand", sans-serif'; ctx.fillText('hp', bx + 120, by + bh + 18); ctx.textBaseline = 'alphabetic';
+  sketch([[bx-26,by+bh+6],[bx-18,by-6],[bx-12,by+bh],[bx-4,by-8],[bx,by]], PEN, 2, 1, 972);
+  sketch([[bx+bw,by],[bx+bw+6,by-8],[bx+bw+12,by+bh],[bx+bw+18,by-6],[bx+bw+26,by+bh+6]], PEN, 2, 1, 973);
+}
+
+function drawPoof(B){
+  const k = Math.min(1, B.poof/0.8);
+  if (k >= 1) return;
+  ctx.globalAlpha = 1 - k;
+  for (let i = 0; i < 8; i++){ const a = i*Math.PI/4; ctx.beginPath(); ctx.arc(B.x + Math.cos(a)*k*90, B.y + Math.sin(a)*k*90, 14*(1-k)+4, 0, 7); ctx.strokeStyle = PEN; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+
+function googly(x, y, r, B, t){
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a2b2f'; ctx.lineWidth = 2.2; ctx.stroke();
+  const dx = S.x + HERO_W/2 - x, dy = S.y + HERO_H/2 - y, d = Math.hypot(dx, dy) || 1, o = r*.42;
+  const jig = Math.sin(t*17)*(B.flinch > 0 ? 2.5 : .4);
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x + dx/d*o + jig, y + dy/d*o, r*.46, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + dx/d*o - r*.15, y + dy/d*o - r*.15, r*.13, 0, 7); ctx.fill();
+}
+
+function drawSeeker(B, t){
+  const flash = B.flinch > 0 && Math.floor(B.flinch*14) % 2, C = flash ? RED : PEN, A = B.arena;
+  // legs
+  for (let i = 0; i < 4; i++){
+    const lx = B.x - 60 + i*40, ph = B.t*3 + i*1.6, fx = lx - 20 + Math.sin(ph)*18, fy = A.floor - Math.max(0, Math.cos(ph))*10;
+    sketch([[lx, B.y + 20], [lx - 6 + (fx - lx)*.4, (B.y + A.floor)/2], [fx, fy]], C, 2.4, 2, 1000 + i);
+  }
+  // stalk to the eye
+  const sx = B.x + 70, sy = B.y - 14, c1x = B.x + 150, c1y = B.y - 170, c2x = B.ex + 60, c2y = B.ey - 80;
+  ctx.strokeStyle = C; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, B.ex, B.ey); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, B.ex, B.ey); ctx.stroke();
+  // body
+  ctx.fillStyle = flash ? '#ffd7d7' : '#fff';
+  ctx.beginPath(); ctx.ellipse(B.x, B.y, 90, 38, 0, 0, 7); ctx.fill();
+  const pts = []; for (let i = 0; i <= 20; i++){ const a = i/20*Math.PI*2; pts.push([B.x + Math.cos(a)*90, B.y + Math.sin(a)*38]); }
+  sketch(pts, C, 2.4, 2, 1010);
+  [-52, 0, 52].forEach((o, i) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(B.x + o, B.y, 18, 26, 0, 0, 7); ctx.fill(); ctx.strokeStyle = C; ctx.lineWidth = 2; ctx.stroke(); googly(B.x + o, B.y, 11, B, t); });
+  googly(B.ex, B.ey, 15, B, t);
+}
+
+function drawEarth(B, t){
+  const flash = B.flinch > 0 && Math.floor(B.flinch*14) % 2, C = flash ? RED : PEN;
+  for (let i = 0; i < 5; i++){
+    const a0 = Math.PI*(0.55 + i*0.12), w = Math.sin(t*2.4 + i)*14, len = 70 + (i%2)*18;
+    const x0 = B.x + Math.cos(a0)*B.r*.9, y0 = B.y + Math.sin(a0)*B.r*.9;
+    sketch([[x0, y0], [x0 - 30 + w, y0 + len*.45], [x0 - 18 + w*1.6, y0 + len]], C, 3, 2, 1020 + i);
+  }
+  ctx.fillStyle = flash ? '#ffd7d7' : '#fff'; ctx.beginPath(); ctx.arc(B.x, B.y, B.r, 0, 7); ctx.fill();
+  const pts = []; for (let i = 0; i <= 18; i++){ const a = i/18*Math.PI*2, wob = 1 + .05*Math.sin(a*5 + t); pts.push([B.x + Math.cos(a)*B.r*wob, B.y + Math.sin(a)*B.r*wob]); }
+  sketch(pts, C, 2.4, 2, 1030);
+  // land patches, like a little planet
+  sketch([[B.x-28,B.y-14],[B.x-14,B.y-24],[B.x-4,B.y-10],[B.x-20,B.y-2],[B.x-28,B.y-14]], C, 1.8, 2, 1031);
+  sketch([[B.x-10,B.y+14],[B.x+6,B.y+8],[B.x+4,B.y+26],[B.x-10,B.y+14]], C, 1.8, 2, 1032);
+  // the eye on a short stalk, like the drawing
+  sketch([[B.x + B.r*.8, B.y - 6], [B.x + B.r + 18, B.y - 14]], C, 3, 1, 1033);
+  googly(B.x + B.r + 30, B.y - 16, 15, B, t);
+}
+
+function drawBlob(B, t){
+  const flash = B.flinch > 0 && Math.floor(B.flinch*14) % 2, C = flash ? RED : PEN;
+  const air = B.arena.floor - B.r - B.y, sq = air < 4 ? 1.12 : 0.94;
+  const rx = B.r*1.2*sq, ry = B.r/sq, cy = B.y + (B.r - ry);
+  const pts = []; for (let i = 0; i <= 22; i++){ const a = i/22*Math.PI*2, w = 1 + .07*Math.sin(a*4 + t*3); pts.push([B.x + Math.cos(a)*rx*w, cy + Math.sin(a)*ry*w]); }
+  ctx.fillStyle = flash ? '#ffd7d7' : '#fff'; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.fill();
+  sketch(pts, C, 2.4, 2, 1050);
+  const mx = B.x + 6, my = cy + 10, mw = 24, mh = 12 + 4*Math.sin(t*6), tw = (2*mw - 8)/5;
+  ctx.fillStyle = '#2a2b2f'; ctx.beginPath(); ctx.ellipse(mx, my, mw, mh, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  for (let k = 0; k < 5; k++){ const x0 = mx - mw + 4 + k*tw; ctx.moveTo(x0, my - mh + 3); ctx.lineTo(x0 + tw/2, my - 1); ctx.lineTo(x0 + tw, my - mh + 3); ctx.moveTo(x0, my + mh - 3); ctx.lineTo(x0 + tw/2, my + 2); ctx.lineTo(x0 + tw, my + mh - 3); }
+  ctx.fill();
+  googly(B.x - 14, cy - ry*0.45, 12, B, t);
+}
+
+function drawGrump(B, t){
+  const flash = B.flinch > 0 && Math.floor(B.flinch*14) % 2, C = flash ? RED : PEN, f = B.face || 1, x = B.x, fy = B.feet;
+  const st = Math.sin((B.walk || 0)/12)*8;
+  sketch([[x-4, fy-24],[x-8+st, fy]], C, 2.6, 1, 1060); sketch([[x+4, fy-24],[x+8-st, fy]], C, 2.6, 1, 1061);
+  const jp = [[x-16,fy-60],[x+16,fy-60],[x+14,fy-22],[x-14,fy-22],[x-16,fy-60]];
+  ctx.fillStyle = flash ? '#ffd7d7' : '#fff'; ctx.beginPath(); jp.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.fill();
+  sketch(jp, C, 2.4, 1.2, 1062);
+  sketch([[x, fy-60],[x-3, fy-46],[x, fy-38],[x+3, fy-46],[x, fy-60]], C, 1.8, .6, 1063);
+  const hx = x + f*24, hy = fy - 30 + st*.4;
+  sketch([[x+f*15, fy-56],[hx, hy]], C, 2.4, 1, 1064); sketch([[x-f*15, fy-56],[x-f*22, fy-34]], C, 2.4, 1, 1065);
+  ctx.fillStyle = '#c9a66b'; ctx.fillRect(hx - 9, hy, 18, 13);
+  sketch([[hx-9,hy],[hx+9,hy],[hx+9,hy+13],[hx-9,hy+13],[hx-9,hy]], C, 1.8, .6, 1066);
+  const hY = fy - 80;
+  ctx.fillStyle = flash ? '#ffd7d7' : '#fff'; ctx.beginPath(); ctx.arc(x, hY, 19, 0, 7); ctx.fill();
+  const hp = []; for (let i = 0; i <= 14; i++){ const a = i/14*Math.PI*2; hp.push([x + Math.cos(a)*19, hY + Math.sin(a)*19]); }
+  sketch(hp, C, 2.4, 1.2, 1067);
+  sketch([[x-11,hY-10],[x-3,hY-5]], C, 2.4, .5, 1068); sketch([[x+11,hY-10],[x+3,hY-5]], C, 2.4, .5, 1069);
+  ctx.fillStyle = '#2a2b2f';
+  ctx.beginPath(); ctx.arc(x - 6 + f*2, hY - 1, 2.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 6 + f*2, hY - 1, 2.6, 0, 7); ctx.fill();
+  ctx.strokeStyle = C; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, hY + 13, 7, 1.15*Math.PI, 1.85*Math.PI); ctx.stroke();
+}
+
+function drawCoins(t){
+  (L.coins || []).forEach((c, i) => {
+    if (S.coins[i]) return;
+    const y = c.y + Math.sin(t*3 + i)*3;
+    ctx.fillStyle = 'rgba(240,214,30,.55)'; ctx.beginPath(); ctx.arc(c.x, y, 11, 0, 7); ctx.fill();
+    const pts = []; for (let k = 0; k <= 30; k++){ const a = k/30*Math.PI*4.2, r = 11 - k*0.28; pts.push([c.x + Math.cos(a)*r, y + Math.sin(a)*r*0.85]); }
+    sketch(pts, PEN, 1.8, 1.2, 1200 + i, 1);
+  });
+}
+
+function drawBoss(t){
+  S.bosses.forEach(b => { if (b !== S.boss) drawOne(b, t); });
+  drawOne(S.boss, t);
+  ctx.fillStyle = '#f2d23a'; ctx.strokeStyle = PEN; ctx.lineWidth = 1.5;
+  S.shots.forEach(sh => { ctx.beginPath(); ctx.arc(sh.x, sh.y, 5, 0, 7); ctx.fill(); ctx.stroke(); });
+  ctx.fillStyle = '#9b7b55';
+  S.rocks.forEach(r => { ctx.beginPath(); ctx.arc(r.x, r.y, 9, 0, 7); ctx.fill(); ctx.stroke(); });
+}
+
+function drawOne(B, t){
+  drawBossBar(B);
+  if (B.dead){ drawPoof(B); return; }
+  if (B.kind === 'seeker') return drawSeeker(B, t);
+  if (B.kind === 'earth') return drawEarth(B, t);
+  if (B.kind === 'blob') return drawBlob(B, t);
+  if (B.kind === 'grump') return drawGrump(B, t);
+  const flash = B.flinch > 0 && Math.floor(B.flinch*14) % 2;
+  // scribbly cloud
+  const pts = [];
+  for (let i = 0; i <= 26; i++){
+    const a = i/26*Math.PI*2, wob = 1 + 0.14*Math.sin(a*7 + t*3) + 0.06*Math.sin(a*3 - t*2);
+    pts.push([B.x + Math.cos(a)*B.r*wob, B.y + Math.sin(a)*B.r*wob*0.95]);
+  }
+  ctx.fillStyle = flash ? '#ffd7d7' : 'rgba(255,255,255,.92)';
+  ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.fill();
+  sketch(pts, flash ? RED : PEN, 2.2, 3, 980, 2);
+  for (let i = 0; i < 5; i++){
+    const a = i*1.3 + t*.5, r = B.r*.55;
+    sketch([[B.x + Math.cos(a)*r, B.y + Math.sin(a)*r],[B.x + Math.cos(a+.6)*r*1.2, B.y + Math.sin(a+.6)*r*1.1],[B.x + Math.cos(a+1.1)*r*.8, B.y + Math.sin(a+1.1)*r]], 'rgba(61,63,69,.45)', 1.4, 3, 990+i, 1);
+  }
+  // googly eye
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(B.x, B.y, 19, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a2b2f'; ctx.lineWidth = 2.5; ctx.stroke();
+  const dx = S.x + HERO_W/2 - B.x, dy = S.y + HERO_H/2 - B.y, d = Math.hypot(dx, dy) || 1;
+  const jig = Math.sin(t*17)*(B.flinch > 0 ? 3 : .6);
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(B.x + dx/d*8 + jig, B.y + dy/d*8, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(B.x + dx/d*8 - 3, B.y + dy/d*8 - 3, 2.5, 0, 7); ctx.fill();
+}
+
+function drawWorld(t){
+  ctx.globalCompositeOperation = 'multiply';
+  L.lines.forEach((ln, i) => {
+    if (ln.gate && bossDead(ln.gate)) return;
+    if (ln.kind === 'hl') sketch(ln.pts, ln.color, ln.w, 3, 10+i);
+    else if (ln.kind === 'crayon') crayon(ln.pts, ln.color, ln.w, 10+i*9);
+    else sketch(ln.pts, ln.color, ln.w, 2, 10+i);
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  L.spikes.forEach(drawSpike);
+  drawStar(t);
+  drawMystery(t);
+  drawCoins(t);
+  (L.decor || []).forEach(d => {
+    if (d.kind === 'flag'){
+      sketch([[d.x,d.y],[d.x+d.w,d.y-6],[d.x+d.w+4,d.y+d.h],[d.x+2,d.y+d.h+4],[d.x,d.y]], PEN, 2.2, 2, 1080);
+      starPath(d.x + d.w/2, d.y + d.h/2, Math.min(d.w, d.h)*.36, -.1); ctx.strokeStyle = PEN; ctx.lineWidth = 2; ctx.stroke();
+      return;
+    }
+    if (d.kind === 'zig'){
+      const pts = []; for (let k = 0; k <= d.n*2; k++) pts.push([d.x1 + (d.x2 - d.x1)*k/(d.n*2), d.y + (k%2 ? d.a : -d.a)/2]);
+      sketch(pts, PEN, 2.2, 2, 1090);
+      return;
+    }
+    if (d.kind === 'wind'){
+      d.list.forEach((w, j) => sketch([[w[0], w[1]], [w[0] + w[2], w[1] + 2]], 'rgba(61,63,69,.45)', 1.8, 1, 1100 + j, 1));
+      return;
+    }
+    if (d.kind !== 'smile') return;
+    const pts = []; for (let k = 0; k <= 14; k++){ const a = k/14*Math.PI*2; pts.push([d.x + Math.cos(a)*d.r, d.y + Math.sin(a)*d.r]); }
+    sketch(pts, PEN, 2, 1.5, 1040);
+    ctx.fillStyle = PEN; ctx.fillRect(d.x - 6, d.y - 6, 2.5, 6); ctx.fillRect(d.x + 4, d.y - 6, 2.5, 6);
+    ctx.strokeStyle = PEN; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(d.x, d.y + 1, 9, .2*Math.PI, .8*Math.PI); ctx.stroke();
+  });
+  if (L.boss) drawBoss(t);
+  drawHero();
+  ctx.font = '26px "Gochi Hand", sans-serif'; ctx.textAlign = 'center';
+  pops.forEach(p => { ctx.globalAlpha = Math.min(1, p.t*2); ctx.fillStyle = '#1f8a3b'; ctx.fillText(p.text, p.x, p.y); });
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+}
+
+function heartPath(x, y, s){
+  ctx.beginPath(); ctx.moveTo(x, y + s*.35);
+  ctx.bezierCurveTo(x, y, x - s*.5, y, x - s*.5, y + s*.35);
+  ctx.bezierCurveTo(x - s*.5, y + s*.65, x, y + s*.8, x, y + s);
+  ctx.bezierCurveTo(x, y + s*.8, x + s*.5, y + s*.65, x + s*.5, y + s*.35);
+  ctx.bezierCurveTo(x + s*.5, y, x, y, x, y + s*.35); ctx.closePath();
+}
+
+function drawInvBar(sm){
+  const n = 6, sw = 34*sm, x0 = coarse ? 20*sm : 20*sm + 0, y0 = coarse ? 128*sm : ch - 50*sm;
+  ctx.fillStyle = '#2f3035'; ctx.font = (24*sm) + 'px "Gochi Hand", sans-serif'; ctx.textBaseline = 'middle';
+  let x = x0;
+  if (!coarse){ ctx.fillText('Q for inventory', x0, y0 + sw/2); x = x0 + ctx.measureText('Q for inventory').width + 12*sm; }
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x, y0, sw*n, sw);
+  ctx.strokeStyle = PEN; ctx.lineWidth = 2;
+  for (let i = 0; i <= n; i++){ ctx.beginPath(); ctx.moveTo(x + i*sw, y0); ctx.lineTo(x + i*sw, y0 + sw); ctx.stroke(); }
+  ctx.strokeRect(x, y0, sw*n, sw);
+  ctx.fillStyle = PEN; ctx.textAlign = 'center';
+  if (S.potions > 0){
+    ctx.font = (28*sm) + 'px "Gochi Hand", sans-serif'; ctx.fillText('+', x + sw/2, y0 + sw/2 + 1);
+    if (S.potions > 1){ ctx.font = (14*sm) + 'px "Gochi Hand", sans-serif'; ctx.fillText('x' + S.potions, x + sw - 8*sm, y0 + sw - 7*sm); }
+  }
+  if (S.hammer){
+    ctx.save(); ctx.translate(x + sw*1.5, y0 + sw*.9); ctx.scale(.6*sm, .6*sm);
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(-2, -30, 4, 30); ctx.fillStyle = '#9aa0a8'; ctx.fillRect(-11, -42, 22, 13); ctx.strokeStyle = PEN; ctx.strokeRect(-11, -42, 22, 13);
+    ctx.restore();
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+
+function drawHUD(){
+  const sm = Math.min(1.2, Math.max(.55, Math.min(cw, ch*1.6)/900));
+  ctx.textBaseline = 'alphabetic';
+  if (S.msg){
+    ctx.font = (28*sm) + 'px "Gochi Hand", sans-serif'; ctx.textAlign = 'center';
+    const w = ctx.measureText(S.msg.text).width + 30;
+    const my = L.boss && S.inArena ? Math.max(viewT + viewH*.2, (S.boss.arena.top + 62 - camY) * scale + 15*sm) : viewT + viewH*.2;
+    ctx.globalAlpha = Math.min(1, S.msg.t*2);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(cw/2 - w/2, my - 30*sm, w, 44*sm);
+    ctx.strokeStyle = PEN; ctx.lineWidth = 2; ctx.strokeRect(cw/2 - w/2, my - 30*sm, w, 44*sm);
+    ctx.fillStyle = PEN; ctx.fillText(S.msg.text, cw/2, my);
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  }
+}
+
+function drawPaper(){
+  ctx.fillStyle = '#fbfaf5'; ctx.fillRect(0, 0, cw, ch);
+  ctx.strokeStyle = 'rgba(0,0,0,.035)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++){
+    ctx.beginPath(); ctx.moveTo(0, ch*(i+1)/7 + Math.sin(i)*20); ctx.bezierCurveTo(cw*.3, ch*(i+1)/7 - 25, cw*.6, ch*(i+1)/7 + 25, cw, ch*(i+1)/7 + Math.cos(i)*20); ctx.stroke();
+  }
+}
+
+let viewT = 0, viewH = 0;
+function render(t){
+  drawPaper();
+  // keep the play view clear of the top strip and the touch buttons
+  const hudEl = document.getElementById('hud'), padEl = document.getElementById('pad');
+  viewT = hudEl ? hudEl.offsetHeight : 0;
+  const iB = padEl ? padEl.offsetHeight : 0;
+  viewH = Math.max(140, ch - viewT - iB);
+  const fit = Math.min(cw / L.W, viewH / L.H);
+  let ts = Math.max(fit, Math.min(cw, viewH) / (Math.min(cw, viewH) < 500 ? 460 : 640)), fight = null;
+  if (L.boss && S.inArena && !(S.boss.dead && S.boss.poof > 1.2)){
+    // frame the whole arena, boss health bar included, below the HUD
+    const A = S.boss.arena, sm = Math.min(1.2, Math.max(.55, Math.min(cw, ch*1.6)/900));
+    const pad = 20;
+    const ax = A.x1 - 40, ay = A.top - 44, aw = A.x2 - A.x1 + 80, ah = A.floor - A.top + 70;
+    ts = Math.min(cw / aw, (viewH - pad) / ah);
+    fight = {ax, ay, aw, ah, pad};
+  }
+  if (!camInit) scale = ts; else scale += (ts - scale) * .12;
+  const vw = cw / scale, vh = viewH / scale;
+  const hx = (S.mode === 'dead' ? S.dx : S.x) + HERO_W/2, hy = (S.mode === 'dead' ? S.dy : S.y) + HERO_H/2;
+  let tx, ty;
+  if (fight){ tx = fight.ax + fight.aw/2 - vw/2; ty = fight.ay - fight.pad/scale - Math.max(0, (vh - fight.pad/scale - fight.ah)/2); }
+  else {
+    tx = vw >= L.W ? (L.W - vw)/2 : Math.min(L.W - vw, Math.max(0, hx - vw/2));
+    ty = vh >= L.H ? (L.H - vh)/2 : Math.min(L.H - vh, Math.max(0, hy - vh*.55));
+  }
+  ty -= viewT / scale;
+  if (!camInit){ camX = tx; camY = ty; camInit = true; }
+  camX += (tx - camX) * .15; camY += (ty - camY) * .15;
+  ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, -camY);
+  drawWorld(t);
+  ctx.restore();
+  if (S.mode === 'dead'){
+    ctx.fillStyle = '#c0392b'; ctx.font = Math.round(Math.min(40, cw/12)) + 'px "Gochi Hand", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(S.hearts <= 0 ? (segStart(lv) !== lv ? 'Out of hearts! Back to Level ' + (segStart(lv)+1) : 'Out of hearts!') : 'Ouch! ' + S.hearts + (S.hearts === 1 ? ' heart' : ' hearts') + ' left', cw/2, viewT + viewH*.35); ctx.textAlign = 'left';
+  }
+  drawHUD();
+}
+
+// ---------- level picking ----------
+const win = document.getElementById('win'), inv = document.getElementById('inv');
+const coarse = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const HELP = [
+  'Move with arrows or WASD, jump with Space. You have 3 hearts: watch out for spikes and reach the star!',
+  'Move with arrows or WASD, jump with Space. You have 3 hearts: watch out for spikes and reach the star!',
+  'Arrows or WASD to move, Up or W to jump, Space to swing, Q for inventory. Find the ? and beat the boss!',
+  'Arrows or WASD to move, Up or W to jump, Space to shoot or swing, Q for inventory. Beat The Seeker, then the boss upstairs!',
+  'Arrows or WASD to move, Space to jump, Q for inventory. Grab the coins, climb the tower and stomp Chomper and Mr. Grump!'
+];
+const HELP_TOUCH = [
+  'Use the buttons to move and jump. Watch out for spikes and reach the star!',
+  'Use the buttons to move and jump. Watch out for spikes and reach the star!',
+  'Use the buttons to move, jump and hit. Find the ? and beat the boss!',
+  'Use the buttons to move, jump and hit. Beat The Seeker, then the boss upstairs!',
+  'Use the buttons to move and jump. Grab the coins, climb the tower and stomp both bosses!'
+];
+function setLevel(i){
+  lv = i; L = LEVELS[i]; camInit = false; reset(true); S.paused = false;
+  win.classList.remove('show'); inv.classList.remove('show'); xc.classList.remove('show');
+  document.title = 'Jumper';
+  document.body.classList.toggle('l3', !!L.boss);
+  document.getElementById('help').textContent = (coarse ? HELP_TOUCH : HELP)[i];
+  LEVELS.forEach((_, j) => document.getElementById('pick' + (j+1)).setAttribute('aria-pressed', String(j === i)));
+  try { history.replaceState(null, '', '#level-' + (i+1)); } catch(_) {}
+}
+LEVELS.forEach((_, j) => document.getElementById('pick' + (j+1)).addEventListener('click', e => { setLevel(j); e.currentTarget.blur(); }));
+const fromHash = () => { const m = /^#level-([1-5])$/.exec(location.hash); return m ? +m[1] - 1 : 0; };
+addEventListener('hashchange', () => { if (fromHash() !== lv) setLevel(fromHash()); });
+
+// ---------- inventory ----------
+const slotsEl = document.getElementById('slots'), invMsg = document.getElementById('invmsg');
+function renderInv(){
+  const items = [
+    S.potions > 0 ? {k:'+', t:'+', sub: 'x' + S.potions, label:'Heart potion, ' + S.potions + ' left'} : null,
+    S.hammer ? {k:'hammer', t:'\u2692', sub:'', label:'Hammer'} : null,
+    S.blaster ? {k:'blaster', t:'\u2301', sub:'blaster', label:'Blaster'} : null,
+    S.sword ? {k:'sword', t:'\u2694', sub:'x2', label:'Sword, hits twice as hard'} : null,
+    S.fast ? {k:'speed', t:'\u00bb', sub:'speed', label:'Speed boost'} : null
+  ].filter(Boolean);
+  slotsEl.innerHTML = '';
+  for (let i = 0; i < 6; i++){
+    const it = items[i], b = document.createElement('button');
+    if (it){
+      b.textContent = it.t; const s = document.createElement('small'); s.textContent = it.sub; b.appendChild(s);
+      b.setAttribute('aria-label', it.label);
+      if (it.k === '+') b.addEventListener('click', usePotion);
+      else if (['hammer','blaster','sword'].includes(it.k)){
+        b.setAttribute('aria-pressed', String(S.weapon === it.k));
+        if (S.weapon === it.k) b.style.background = 'var(--hl)';
+        b.addEventListener('click', () => { S.weapon = it.k; beep(600, .06, 'triangle'); renderInv(); });
+      } else b.disabled = true;
+    } else { b.disabled = true; b.setAttribute('aria-label', 'Empty slot'); }
+    slotsEl.appendChild(b);
+  }
+  invMsg.textContent = S.potions > 0
+    ? (S.hearts < MAX_HEARTS ? 'Tap the + to get all your hearts back.' : 'Your hearts are full. Save the + for the boss fight.')
+    : 'No + left.';
+  const key = coarse ? ' Tap Hit to ' : ' Press Space to ';
+  if (S.weapon === 'blaster') invMsg.textContent += key + 'shoot the blaster.';
+  else if (S.weapon) invMsg.textContent += key + 'swing the ' + S.weapon + '.';
+  if ([S.hammer, S.blaster, S.sword].filter(Boolean).length > 1) invMsg.textContent += ' Tap a weapon to use it.';
+}
+function usePotion(){
+  if (S.potions <= 0 || S.hearts >= MAX_HEARTS) return;
+  S.potions--; S.hearts = MAX_HEARTS; beep(880, .15, 'triangle');
+  renderInv();
+}
+function toggleInv(){
+  if (!L.boss || S.mode === 'win' || xc.classList.contains('show')) return;
+  const open = !inv.classList.contains('show');
+  inv.classList.toggle('show', open); S.paused = open;
+  inp.l = inp.r = inp.j = false;
+  if (open){ renderInv(); setTimeout(() => (slotsEl.querySelector('button:not(:disabled)') || document.getElementById('invclose')).focus(), 30); }
+}
+document.getElementById('invclose').addEventListener('click', toggleInv);
+document.getElementById('bq').addEventListener('click', e => { toggleInv(); e.currentTarget.blur(); });
+
+// ---------- input ----------
+const inp = {l:false, r:false, j:false, jp:false, ap:false};
+const keys = {ArrowLeft:'l', KeyA:'l', ArrowRight:'r', KeyD:'r', ArrowUp:'j', KeyW:'j'};
+let spaceJump = false;
+addEventListener('keydown', e => {
+  unlock();
+  if (nm.classList.contains('show')){ if (e.code === 'Escape') closeName(false); return; }
+  if (xc.classList.contains('show')){
+    if (e.code === 'Enter' && !xcy.disabled){ e.preventDefault(); payExtra(); }
+    else if (e.code === 'Escape'){ e.preventDefault(); skipExtra(); }
+    return;
+  }
+  if (!menu.hidden){ if (e.code === 'Escape') setMenu(false); return; }
+  if (S.mode === 'win'){
+    if (e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); nextBtn.click(); }
+    return;
+  }
+  if (e.code === 'KeyQ'){ e.preventDefault(); toggleInv(); return; }
+  if (S.paused){ if (e.code === 'Escape') toggleInv(); return; }
+  const k = keys[e.code];
+  if (k){ e.preventDefault(); if (k === 'j' && !inp.j) inp.jp = true; inp[k] = true; }
+  if (e.code === 'Space'){
+    e.preventDefault();
+    // Space is the action key once you have a weapon; until then it jumps
+    if (S.weapon){ if (!e.repeat) inp.ap = true; }
+    else { if (!inp.j) inp.jp = true; inp.j = true; spaceJump = true; }
+  }
+  if ((e.code === 'KeyF' || e.code === 'KeyJ') && !e.repeat) inp.ap = true;
+  if (e.code === 'KeyR'){ S.tries++; reset(false); }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'Space'){ e.preventDefault(); if (spaceJump){ spaceJump = false; inp.j = false; } return; }
+  const k = keys[e.code]; if (k){ e.preventDefault(); inp[k] = false; }
+});
+addEventListener('blur', () => { inp.l = inp.r = inp.j = false; });
+function hold(id, k){
+  const b = document.getElementById(id);
+  const on = e => { e.preventDefault(); unlock(); if (k === 'a'){ inp.ap = true; } else { if (k === 'j' && !inp.j) inp.jp = true; inp[k] = true; } b.classList.add('on'); try{ b.setPointerCapture(e.pointerId); }catch(_){} };
+  const off = e => { e.preventDefault(); if (k !== 'a') inp[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
+  b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+hold('bl','l'); hold('br','r'); hold('bj','j'); hold('bh','a');
+if (coarse) document.body.classList.add('coarse');
+addEventListener('touchstart', () => document.body.classList.add('coarse'), {once:true, passive:true});
+
+// ---------- sound ----------
+let ac = null;
+function unlock(){ try{ if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); }catch(_){ ac = null; } }
+function beep(f, d, type){
+  if (!ac) return;
+  try{
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = .06;
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  }catch(_){}
+}
+
+// ---------- win ----------
+const nextBtn = document.getElementById('next'), againBtn = document.getElementById('again');
+function onWin(){
+  [660, 880, 1100].forEach((f,i) => setTimeout(() => beep(f, .18, 'triangle'), i*120));
+  inp.l = inp.r = inp.j = false;
+  const n = S.tries, last = lv === LEVELS.length - 1, refill = !!L.boss;
+  const tb = Math.max(0, Math.round(600 - S.time*10)), hb = S.hearts*200;
+  addScore(1000 + tb + hb, L.star.x, L.star.y - 50);
+  if (refill) S.hearts = MAX_HEARTS;
+  document.getElementById('winhead').textContent = (last ? 'You beat the boss and Level ' + (lv+1) + '!' : 'You got the star!') + (player ? ' Nice, ' + player + '!' : '');
+  document.getElementById('winmsg').textContent = 'Level ' + (lv+1) + ' done in ' + n + (n === 1 ? ' try' : ' tries') + ' and ' + S.time.toFixed(1) + ' seconds.' + (refill ? ' All 3 hearts refilled!' : ' Your hearts carry over to the next level.')
+    + ' Points: 1000 for the star + ' + tb + ' speed bonus + ' + hb + ' for hearts left. Score: ' + score + (score >= best ? ' (new best!)' : ' (best ' + best + ')');
+  nextBtn.textContent = last ? 'Back to Level 1' : 'Next: Level ' + (lv+2);
+  win.classList.add('show');
+  setTimeout(() => nextBtn.focus(), 50);
+}
+nextBtn.addEventListener('click', () => setLevel(lv < LEVELS.length - 1 ? lv + 1 : 0));
+
+// ---------- extra chance ----------
+const xc = document.getElementById('xc'), xcy = document.getElementById('xcy'), xcn = document.getElementById('xcn');
+const EXTRA = 500;
+function openExtra(){
+  S.paused = true; inp.l = inp.r = inp.j = false;
+  const ok = score >= EXTRA;
+  document.getElementById('xcmsg').textContent = ok
+    ? 'Out of hearts! Pay ' + EXTRA + ' points to fill all your hearts and keep going. You have ' + score + ' points.'
+    : 'Out of hearts! An extra chance costs ' + EXTRA + ' points, and you have ' + score + '. Collect more next time!';
+  xcy.disabled = !ok; xcy.style.opacity = ok ? '' : '.45';
+  xc.classList.add('show'); beep(440, .12, 'triangle');
+  setTimeout(() => (ok ? xcy : xcn).focus(), 50);
+}
+function payExtra(){
+  if (score < EXTRA) return;
+  score -= EXTRA; xc.classList.remove('show'); S.paused = false;
+  S.hearts = MAX_HEARTS; S.tries++; reset(false); hudKey = '';
+  [520, 700, 880].forEach((f,i) => setTimeout(() => beep(f, .12, 'triangle'), i*90));
+  say('Extra chance! -' + EXTRA + ' points, hearts refilled', 2.8);
+}
+function skipExtra(){ xc.classList.remove('show'); S.paused = false; }
+xcy.addEventListener('click', payExtra);
+xcn.addEventListener('click', skipExtra);
+againBtn.addEventListener('click', () => setLevel(lv));
+
+// ---------- status bar ----------
+const HEART = f => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3.5-3 7-10 13z" fill="' + (f ? '#e0474c' : 'none') + '" stroke="#ff8a8e" stroke-width="2"/></svg>';
+let hudKey = '';
+function updHud(){
+  const h = L.hud, key = [lv, h.filled, S.hearts, S.tries, score, best, S.potions, S.hammer, S.blaster, S.sword, S.fast, S.weapon, player].join('|');
+  if (key === hudKey) return; hudKey = key;
+  document.getElementById('hn').textContent = player || 'Add your name';
+  document.getElementById('hl').textContent = 'L:' + (lv+1);
+  const d = document.getElementById('hd'); d.innerHTML = '<span class="dl">Diff: </span>' + Array.from({length:h.stars}, (_, i) => '<i class="' + (i < h.filled ? '' : 'o') + '">' + (i < h.filled ? '\u2605' : '\u2606') + '</i>').join('');
+  d.setAttribute('aria-label', 'Difficulty ' + h.filled + ' of ' + h.stars);
+  const hh = document.getElementById('hh'); hh.innerHTML = Array.from({length:MAX_HEARTS}, (_, i) => HEART(i < S.hearts)).join(''); hh.setAttribute('aria-label', S.hearts + ' hearts');
+  document.getElementById('hi').innerHTML = L.boss ? ('<em>+ x' + (S.potions|0) + '</em>' + ['hammer','blaster','sword'].filter(k => S[k]).map(k => '<em' + (S.weapon === k ? ' style="border-color:var(--hl)"' : '') + '>' + k + '</em>').join('') + (S.fast ? '<em>speed</em>' : '')) : '';
+  document.getElementById('ht').textContent = 'Tries: ' + S.tries;
+  document.getElementById('hs').textContent = 'Score: ' + score;
+  document.getElementById('hb').textContent = 'Best: ' + best;
+}
+
+// ---------- loop ----------
+let last = performance.now(), acc = 0;
+function frame(now){
+  const t = now/1000;
+  acc += Math.min(.1, (now - last)/1000); last = now;
+  const DT = 1/120;
+  while (acc >= DT){ step(DT, inp); acc -= DT; }
+  seed = Math.floor(t * 5) % 3;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  render(t);
+  updHud();
+  requestAnimationFrame(frame);
+}
+setLevel(fromHash());
+
+// ---------- player name ----------
+let board = null, boardNote = '', myId = null, myRef = null, myRemote = null, canWrite = true, confirmed = false;
+const pushQ = new Set(); let pushing = false;
+const nm = document.getElementById('nm'), nmi = document.getElementById('nmi');
+let nmWasPaused = false;
+function renderTop(){
+  const ol = document.getElementById('top'), note = document.getElementById('topnote');
+  let list;
+  if (board){
+    list = [];
+    board.forEach(d => { const n = d.names || {}; Object.keys(n).forEach(k => { const v = +n[k]; if (v > 0) list.push({n: String(k).slice(0, 16), v, me: d.id === myId && k === who()}); }); });
+  } else list = Object.entries(bests).filter(e => e[1] > 0).map(([n, v]) => ({n, v, me: n === who()}));
+  list.sort((a, b) => b.v - a.v); list = list.slice(0, 10);
+  ol.textContent = '';
+  document.getElementById('toph').hidden = !list.length && !boardNote;
+  document.getElementById('toph').textContent = board ? "Everyone's top scores" : 'Top scores on this device';
+  list.forEach((e, i) => { const li = document.createElement('li'); if (e.me) li.className = 'me'; const a = document.createElement('span'), r = document.createElement('b'), b = document.createElement('span'); r.textContent = (i+1) + '.'; a.append(r, document.createTextNode(e.n)); b.textContent = e.v; li.append(a, b); ol.append(li); });
+  note.textContent = boardNote;
+}
+function openName(){
+  nmWasPaused = !!S.paused; S.paused = true; inp.l = inp.r = inp.j = false;
+  nmi.value = player; renderTop(); nm.classList.add('show');
+  setTimeout(() => nmi.focus(), 30);
+}
+function closeName(save){
+  if (save){
+    const v = nmi.value.replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (v !== player){ player = v; try { localStorage.setItem('jumperName', player); } catch(_) {} score = 0; pops = []; loadBest(); }
+  }
+  nm.classList.remove('show'); S.paused = nmWasPaused; hudKey = '';
+  document.getElementById('hn').blur();
+}
+document.getElementById('nmf').addEventListener('submit', e => { e.preventDefault(); closeName(true); });
+document.getElementById('nmx').addEventListener('click', () => closeName(false));
+document.getElementById('hn').addEventListener('click', openName);
+if (!player) openName();
+document.getElementById('htop').addEventListener('click', openName);
+
+// ---------- menu ----------
+const menu = document.getElementById('menu'), mbtn = document.getElementById('mbtn');
+let menuWasPaused = false;
+function setMenu(open){
+  if (open === !menu.hidden) return;
+  if (open){ menuWasPaused = !!S.paused; S.paused = true; inp.l = inp.r = inp.j = false; }
+  else S.paused = menuWasPaused;
+  menu.hidden = !open; mbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+mbtn.addEventListener('click', () => setMenu(menu.hidden));
+document.getElementById('mclose').addEventListener('click', () => setMenu(false));
+menu.addEventListener('click', e => { if (e.target.closest('nav button')) setMenu(false); });
+document.getElementById('hn').addEventListener('click', () => { menuWasPaused = false; setMenu(false); }, true);
+document.getElementById('htop').addEventListener('click', () => { menuWasPaused = false; setMenu(false); }, true);
+addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('#menu') && !e.target.closest('#mbtn')) setMenu(false); });
+
+// ---------- shared leaderboard ----------
+function queuePush(name){ pushQ.add(name); pushNext(); }
+async function pushNext(){
+  if (pushing || !myRef || !confirmed || !canWrite || !pushQ.size) return;
+  pushing = true;
+  const names = {}; pushQ.forEach(n => { if ((+bests[n] || 0) > (+(myRemote && myRemote[n]) || 0)) names[n] = +bests[n]; }); pushQ.clear();
+  try {
+    if (Object.keys(names).length){
+      if (myRemote) await myRef.update({names, at: Date.now()});
+      else await myRef.set({names, at: Date.now()});
+      myRemote = Object.assign({}, myRemote, names);
+    }
+  } catch(e){
+    if (e && e.code === 'invalid_argument'){ canWrite = false; boardNote = 'Your scores are saved on this device only. To join the shared list, the owner can give you Contributor access.'; renderIfOpen(); }
+    else if (e && e.code === 'unavailable'){ Object.keys(names).forEach(n => pushQ.add(n)); setTimeout(pushNext, 1500 + Math.random()*1500); }
+  }
+  pushing = false;
+  if (pushQ.size) pushNext();
+}
+function renderIfOpen(){ if (nm.classList.contains('show')) renderTop(); }
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    myId = await user.id();
+    try { if ((await user.can('data.write')) === false){ canWrite = false; boardNote = 'Your scores are saved on this device only. To join the shared list, the owner can give you Contributor access.'; } } catch(_) {}
+    if (myId) myRef = db.doc('scores/' + myId);
+    let timer = setTimeout(() => { boardNote = boardNote || "Couldn't reach everyone's scores yet."; renderIfOpen(); }, 10000);
+    db.collection('scores').onSnapshot(snap => {
+      board = snap.docs.filter(d => d.exists).map(d => ({id: d.id, names: (d.data() || {}).names}));
+      if (!snap.metadata.fromCache){
+        if (timer){ clearTimeout(timer); timer = null; if (boardNote === "Couldn't reach everyone's scores yet.") boardNote = ''; }
+        const mine = snap.docs.find(d => d.id === myId && d.exists);
+        myRemote = mine ? Object.assign({}, (mine.data() || {}).names) : null;
+        // bring in bests saved from this account on other devices
+        let changed = false;
+        if (myRemote) Object.keys(myRemote).forEach(n => { const v = +myRemote[n] || 0; if (v > (+bests[n] || 0)){ bests[n] = v; changed = true; } });
+        if (changed){ try { localStorage.setItem('jumperBests', JSON.stringify(bests)); } catch(_) {} loadBest(); hudKey = ''; }
+        if (!confirmed){ confirmed = true; Object.keys(bests).forEach(n => pushQ.add(n)); }
+        pushNext();
+      }
+      renderIfOpen();
+    }, () => { board = null; renderIfOpen(); });
+  } catch(_) {}
+})();
+new ResizeObserver(resize).observe(cv);
+resize();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

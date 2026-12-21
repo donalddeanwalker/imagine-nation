@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydro Generator Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop manual, calm and direct, one step per screen
+   IDEA: a printed build card you flip through at the bench
+   PICTURE: a technical drawing for every step, parts named on the drawing
+   COLOUR and TYPE: w4 (Material 3, seed #0066FF); copper and water as subject accents; Roboto Flex
+   LAYOUT: top bar + step chips, one card per step, sticky Back / Next */
+:root{color-scheme:light dark;
+--pri:light-dark(#0057D1,#B1C5FF);--on-pri:light-dark(#fff,#002C70);
+--pri-c:light-dark(#DAE2FF,#00419E);--on-pri-c:light-dark(#001A43,#DAE2FF);
+--sec-c:light-dark(#DCE2F9,#3F4759);--on-sec-c:light-dark(#141B2C,#DCE2F9);
+--bg:light-dark(#FAF8FF,#121318);--surf:light-dark(#F3F3FA,#1A1B21);--surf2:light-dark(#E8E7EF,#292A2F);
+--ink:light-dark(#1A1B21,#E3E2E9);--ink2:light-dark(#44464F,#C5C6D0);
+--line:light-dark(#C5C6D0,#44464F);--outline:light-dark(#757780,#8F909A);
+--err-c:light-dark(#FFDAD6,#93000A);--on-err-c:light-dark(#410002,#FFDAD6);
+--copper:#C0682F;--water:light-dark(#2F7FC1,#6FB3EA);--steel:light-dark(#8A8F99,#9AA0AA);--board:light-dark(#C9A27A,#8C6B4C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Roboto Flex",Roboto,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px) 8px;max-width:880px;margin:auto}
+.bar b{font-size:18px;font-weight:500;flex:1}
+.bar span{font-size:14px;color:var(--ink2);white-space:nowrap}
+.prog{height:4px;background:var(--surf2)}.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .3s}
+.menu{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-10px;border:0;border-radius:22px;background:none;color:var(--ink);cursor:pointer}
+.menu:hover{background:var(--surf)}.menu svg{width:24px;height:24px}
+.side{position:fixed;top:0;bottom:0;left:0;z-index:12;width:min(300px,84vw);background:var(--bg);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .25s;display:flex;flex-direction:column;padding:12px 10px calc(12px + env(safe-area-inset-bottom))}
+.side.open{transform:none;box-shadow:0 0 24px rgba(0,0,0,.25)}
+.side .sh{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px;font-weight:500}
+.side .sh button{width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.chips{display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.chips button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--ink2);border-radius:24px;padding:10px 16px;font:500 15px/1.25 inherit;min-height:48px;cursor:pointer}
+.chips button:hover{background:var(--surf)}
+.chips button[aria-current=step]{background:var(--sec-c);color:var(--on-sec-c)}
+.chips button .n{flex:none;width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border:1.5px solid var(--outline)}
+.chips button.done .n{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.chips button.done .n::before{content:"✓"}.chips button.done .n span{display:none}
+.scrim{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.35);display:none}.scrim.on{display:block}
+
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+main{max-width:880px;margin:auto;padding:16px max(4vw,16px) 120px}
+.step{display:none}.step.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.step.on{animation:none}.prog i{transition:none}}
+.k{font-size:14px;color:var(--pri);font-weight:500;margin:4px 0}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.08;font-weight:500;margin:0 0 10px;text-wrap:balance}
+h2{font-size:18px;font-weight:500;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+figure{margin:14px 0 6px;background:var(--surf);border-radius:16px;padding:12px}
+figure svg{display:block;width:100%;height:auto;max-height:420px}
+figure{position:relative;cursor:zoom-in}
+figure svg{max-height:220px}
+figure .zoom{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 12px;border-radius:18px;border:0;background:var(--bg);color:var(--pri);font:500 13px inherit;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+.lb{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:12px max(3vw,12px) calc(12px + env(safe-area-inset-bottom))}
+.lb.on{display:flex}
+.lb .top{display:flex;align-items:center;gap:12px;padding-bottom:8px}
+.lb .top b{flex:1;font-weight:500}
+.lb .top button{min-height:44px;min-width:88px;border-radius:22px;border:0;background:var(--pri);color:var(--on-pri);font:500 15px inherit;cursor:pointer}
+.lb .body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom}
+.lb .body svg{width:100%;height:auto;max-height:none;max-width:1100px}
+.lb p{color:var(--ink2);font-size:14px;margin:8px 0 0}
+figcaption{font-size:14px;color:var(--ink2);padding:8px 4px 0}
+svg text{font-family:"Roboto Flex",Roboto,sans-serif;fill:var(--ink)}
+svg .q{fill:var(--ink2)}
+ul.do{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+ul.do label{display:flex;gap:12px;align-items:flex-start;padding:10px 8px;border-radius:12px;cursor:pointer;min-height:44px}
+ul.do label:hover{background:var(--surf)}
+ul.do input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pri)}
+ul.do input:checked+span{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--outline)}
+.note{border-radius:16px;padding:12px 16px;margin:14px 0;background:var(--pri-c);color:var(--on-pri-c)}
+.note.warn{background:var(--err-c);color:var(--on-err-c)}
+.note b{display:block;margin-bottom:2px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:20px;background:var(--surf2);color:var(--pri);text-decoration:none;font-weight:500;font-size:14px}
+.links a:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 4px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--ink2);font-size:13px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;background:var(--surf);border-radius:16px;padding:16px;margin:14px 0}
+.calc label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.calc input{font:16px inherit;padding:12px;border-radius:8px;border:1px solid var(--outline);background:var(--bg);color:var(--ink);min-height:48px}
+.calc input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.out{grid-column:1/-1;font-size:clamp(28px,8vw,44px);font-weight:700;color:var(--pri);line-height:1.1}
+.out small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}
+nav.foot{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom))}
+nav.foot div{display:flex;gap:12px;max-width:880px;margin:auto}
+nav.foot button{flex:1;min-height:48px;border-radius:24px;font:500 16px inherit;cursor:pointer;border:0}
+#back{background:var(--sec-c);color:var(--on-sec-c)}#next{background:var(--pri);color:var(--on-pri)}
+#back:disabled{opacity:.4;cursor:default}
+ul.do li[data-q]{display:flex;flex-wrap:wrap}ul.do li[data-q] label{flex:1 1 100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 10px 42px}
+.shop{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:20px;background:var(--pri);color:var(--on-pri);font:500 14px inherit;text-decoration:none}
+.shop:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.cp{flex:none;min-width:64px;min-height:40px;border-radius:20px;border:1px solid var(--outline);background:none;color:var(--pri);font:500 14px inherit;cursor:pointer}
+.cp:active,.qc:active{background:var(--pri-c)}
+li.grp .qs{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 10px 42px}
+.qc{min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:14px inherit;cursor:pointer}
+.qc::after{content:" ⧉";color:var(--pri)}
+.copyall{min-height:44px;padding:10px 18px;border-radius:22px;border:0;background:var(--sec-c);color:var(--on-sec-c);font:500 15px inherit;cursor:pointer;margin:4px 0 4px}
+.qty{display:inline-block;font-style:normal;font-weight:700;font-size:13px;padding:1px 8px;margin-right:4px;border-radius:10px;background:var(--pri-c);color:var(--on-pri-c);white-space:nowrap;vertical-align:1px}
+.vbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--outline);background:none;color:var(--pri);font:500 14px inherit;cursor:pointer;margin:10px 0 4px}
+.vbtn svg{width:18px;height:18px;flex:none}
+.ib{flex:none;align-self:center;width:44px;height:44px;border-radius:22px;border:0;background:none;color:var(--pri);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover,.vbtn:hover{background:var(--surf)}
+.ib svg{width:22px;height:22px}
+ul.do li:not([data-q]){display:flex;align-items:flex-start}ul.do li:not([data-q]) label{flex:1}
+.exp{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--outline);background:none;color:var(--pri);font:500 14px inherit;cursor:pointer;white-space:nowrap}
+.exp svg{width:18px;height:18px}.exp:hover{background:var(--surf)}
+@media(max-width:520px){.exp span{display:none}.exp{padding:0;width:44px;justify-content:center;border:0}}
+.dlg{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.on{display:flex}
+.dlg .box{background:var(--bg);color:var(--ink);border-radius:28px;padding:24px;width:min(460px,100%);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.dlg h3{margin:0 0 6px;font-size:22px;font-weight:500}
+.dlg p{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.opt{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 10px;font:inherit;cursor:pointer;min-height:64px}
+.opt:hover{border-color:var(--pri)}.opt b{display:block;font-weight:500;font-size:16px}.opt small{color:var(--ink2);font-size:13px}
+.opt svg{width:26px;height:26px;flex:none;color:var(--pri);margin-top:2px}
+.dlg .row{display:flex;justify-content:flex-end;margin-top:6px}.dlg .row button{min-height:44px;padding:0 20px;border-radius:22px;border:0;background:none;color:var(--pri);font:500 15px inherit;cursor:pointer}
+.dlg .msg{font-size:14px;margin:6px 0 0;min-height:20px;color:var(--ink2)}
+.where{display:block;font-size:13.5px;line-height:1.4;color:var(--ink2);margin-top:3px;text-decoration:none!important}
+ul.do input:checked+span .where{text-decoration:none}
+.thumb{flex:none;width:72px;height:45px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surf);cursor:zoom-in;overflow:hidden}
+.thumb svg{width:100%;height:100%;display:block}
+#parts ul.do li[data-q] label{align-items:flex-start}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--ink2);font-size:13px}.stack td:empty{display:none}}
+@media(min-width:900px){.side{transform:none;width:260px;padding-top:16px}.side .sh button,.menu,.scrim{display:none!important}header{margin-left:260px}.bar{margin-left:0}main{margin-left:260px;margin-right:auto}nav.foot{left:260px}nav.foot div{margin-left:0}}
+
+/* responsive refinements */
+.bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.bar b{font-size:16px}.bar span{font-size:13px}.k{margin-top:0}}
+@media(min-width:700px){.shop{min-width:156px;justify-content:center}ul.do li[data-q]{flex-wrap:nowrap;align-items:center}ul.do li[data-q] label{flex:1 1 auto}.acts{flex:none;padding:0 0 0 8px;flex-wrap:nowrap}}
+@media(min-width:900px){main{margin-left:calc(260px + max(0px,(100% - 260px - 880px)/2))}.bar{margin-left:calc(max(0px,(100% - 880px)/2))}nav.foot div{margin-left:calc(max(0px,(100% - 880px)/2))}}
+@media(min-width:1400px){.side{width:300px;padding:20px 14px}.chips button{font-size:16px;min-height:52px}
+header{margin-left:300px}nav.foot{left:300px}
+main,.bar,nav.foot div{max-width:1500px}
+main{margin-left:calc(300px + max(0px,(100% - 300px - 1500px)/2));padding-top:28px}
+.bar{margin-left:calc(max(0px,(100% - 1500px)/2))}nav.foot div{margin-left:calc(max(0px,(100% - 1500px)/2))}
+.step.on{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(420px,1fr);column-gap:48px;align-items:start}
+.step>*{grid-column:1}
+.step>figure{grid-column:2;grid-row:1/span 60;position:sticky;top:96px;margin-top:6px;padding:20px}
+.step>figure svg{max-height:440px}
+h1{font-size:44px}p{max-width:72ch}}
+
+@media(max-height:520px) and (orientation:landscape){h1{font-size:28px}header{position:static}nav.foot{position:static;border-top:0;padding-top:4px}main{padding-bottom:16px}nav.foot button{min-height:44px}figure svg{max-height:160px}.toast{bottom:16px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="bar"><button type="button" class="menu" id="menu" aria-label="Open steps" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Hydro generator build</b><span id="count">Overview</span><button type="button" class="exp" id="exp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Print / save</span></button></div>
+  <div class="prog"><i id="prog"></i></div>
+</header>
+<nav class="side" id="side" aria-label="Steps"><div class="sh"><span>Steps</span><button type="button" id="sidex" aria-label="Close steps">×</button></div><div class="chips" id="chips"></div></nav>
+<div class="scrim" id="scrim"></div>
+<main>
+
+<section class="step" id="start" data-t="Overview">
+  <p class="k">Overview</p>
+  <h1>Water spins magnets past coils; the coils charge a battery</h1>
+  <p>A water wheel turns a steel axle. On the axle, a disc of 8 magnets spins past a fixed disc of 8 copper coils. The coils make AC, and a bridge rectifier turns it into DC for a 12 V battery.</p>
+  <figure>
+    <svg viewBox="0 0 640 250" role="img" aria-label="Power path from water jet to battery">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--outline)"/></marker></defs>
+      <path d="M10 60 Q50 60 62 92" stroke="var(--water)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="125" r="48" fill="none" stroke="var(--steel)" stroke-width="4"/>
+      <g fill="var(--water)" opacity=".85"><circle cx="90" cy="77" r="10"/><circle cx="138" cy="125" r="10"/><circle cx="90" cy="173" r="10"/><circle cx="42" cy="125" r="10"/></g>
+      <line x1="90" y1="125" x2="330" y2="125" stroke="var(--steel)" stroke-width="6"/>
+      <rect x="228" y="70" width="14" height="110" rx="4" fill="var(--board)"/>
+      <g fill="var(--steel)"><rect x="242" y="80" width="8" height="18"/><rect x="242" y="152" width="8" height="18"/></g>
+      <rect x="262" y="70" width="14" height="110" rx="4" fill="var(--board)"/>
+      <g fill="var(--copper)"><rect x="252" y="82" width="10" height="16"/><rect x="252" y="152" width="10" height="16"/></g>
+      <path d="M330 125 H392" stroke="var(--outline)" stroke-width="2.5" marker-end="url(#ar)"/>
+      <rect x="398" y="95" width="70" height="60" rx="10" fill="none" stroke="var(--outline)" stroke-width="2.5"/>
+      <text x="433" y="131" text-anchor="middle" font-size="20">AC→DC</text>
+      <path d="M468 125 H522" stroke="var(--outline)" stroke-width="2.5" marker-end="url(#ar)"/>
+      <rect x="528" y="92" width="92" height="66" rx="8" fill="var(--pri-c)" stroke="var(--pri)" stroke-width="2.5"/>
+      <text x="574" y="132" text-anchor="middle" font-size="20" font-weight="500">12 V</text>
+      <text x="90" y="212" text-anchor="middle" font-size="20">Water wheel</text>
+      <text x="252" y="212" text-anchor="middle" font-size="20">Rotor + stator</text>
+      <text x="433" y="212" text-anchor="middle" font-size="20">Rectifier</text>
+      <text x="574" y="212" text-anchor="middle" font-size="20">Battery</text>
+      <text x="16" y="40" font-size="18" class="q">water jet</text>
+    </svg>
+    <figcaption>The power path. Each step in this guide builds one of these parts.</figcaption>
+  </figure>
+  <h2>Key design choices</h2>
+  <table class="stack">
+    <thead><tr><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>8 coils, 8 magnets</td><td>One coil per magnet, so every coil adds to the output</td></tr>
+      <tr><td>Bridge rectifier</td><td>Turns the coils' AC into DC for the battery</td></tr>
+      <tr><td>5/16" steel rod on 608 bearings</td><td>Keeps the magnet-to-coil gap steady</td></tr>
+      <tr><td>PVC elbow cups</td><td>Catch the water jet well and don't swell when wet</td></tr>
+      <tr><td>Steel washer behind each magnet</td><td>Steel carries the magnetic field; more voltage</td></tr>
+      <tr><td>Epoxy</td><td>Holds at speed and seals out water</td></tr>
+    </tbody>
+  </table>
+  <p>These choices are a starting point. Update this manual as testing shows what works best.</p>
+  <div class="note"><b>What to expect</b>Off a garden hose, a few watts at most. It's a working model and a test bed for a creek site later.</div>
+</section>
+
+<section class="step" id="parts" data-t="Parts + tools">
+  <p class="k">Step 1</p>
+  <h1>Gather parts and tools</h1>
+  <p>Tap an item to check it off; checkmarks save to your account. <b>Search Amazon</b> opens the item on Amazon; <b>Copy</b> copies the search phrase.</p>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Exploded view of the generator parts">
+      <rect x="20" y="250" width="600" height="20" rx="4" fill="var(--board)"/>
+      <line x1="40" y1="150" x2="600" y2="150" stroke="var(--steel)" stroke-width="6"/>
+      <rect x="70" y="138" width="22" height="24" rx="3" fill="var(--ink2)"/>
+      <circle cx="190" cy="150" r="70" fill="var(--board)" opacity=".7"/>
+      <g fill="none" stroke="var(--copper)" stroke-width="9"><circle cx="190" cy="100" r="16"/><circle cx="240" cy="150" r="16"/><circle cx="190" cy="200" r="16"/><circle cx="140" cy="150" r="16"/></g>
+      <circle cx="340" cy="150" r="70" fill="var(--board)" opacity=".7"/>
+      <g fill="var(--steel)"><circle cx="340" cy="100" r="18"/><circle cx="390" cy="150" r="18"/><circle cx="340" cy="200" r="18"/><circle cx="290" cy="150" r="18"/></g>
+      <g fill="#0057D1"><circle cx="340" cy="100" r="12"/><circle cx="340" cy="200" r="12"/></g>
+      <g fill="var(--copper)"><circle cx="390" cy="150" r="12"/><circle cx="290" cy="150" r="12"/></g>
+      <rect x="460" y="138" width="22" height="24" rx="3" fill="var(--ink2)"/>
+      <circle cx="560" cy="150" r="50" fill="none" stroke="var(--water)" stroke-width="8"/>
+      <g font-size="18" text-anchor="middle"><text x="81" y="120">bearing</text><text x="190" y="244">stator + coils</text><text x="340" y="244">rotor + magnets</text><text x="471" y="120">bearing</text><text x="560" y="230">water wheel</text></g>
+      <text x="320" y="34" text-anchor="middle" font-size="18" class="q">everything rides on one 5/16" steel rod</text>
+    </svg>
+    <figcaption>The main parts in order along the axle. The parts list below follows the same groups.</figcaption>
+  </figure>
+
+  <button type="button" class="copyall" id="copyall">Copy everything not checked yet</button>
+  <h2>Generator electrical</h2>
+  <ul class="do">
+    <li data-q="22 AWG magnet wire 1 lb" data-store="amazon" data-url="https://www.amazon.com/BNTECHGO-AWG-Magnet-Wire-Transformers/dp/B07DYMMYSK/"><label><input type="checkbox" id="p16"><span><em class="qty">2 spools</em> 22 AWG magnet wire, 1 lb spool (8 coils need about 530 ft)<small class="where">Very thin copper wire with a clear or red enamel coating, sold on spools. Electronics stores, hobby shops or motor-rewind shops.</small></span></label></li>
+    <li data-q="neodymium disc magnets" data-store="amazon" data-url="https://www.amazon.com/Super-Strong-Neodymium-Magnets-Powerful/dp/B072KDBJWC/"><label><input type="checkbox" id="p17"><span><em class="qty">1 pack (8)</em> Neodymium disc magnets (note the diameter)<small class="where">Small, very strong silver discs about the size of a coin. Hardware stores (magnet section), craft stores or science shops.</small></span></label></li>
+    <li data-q="KBPC3510 bridge rectifier" data-store="amazon"><label><input type="checkbox" id="p18"><span><em class="qty">1</em> Bridge rectifier, 35 A (KBPC3510) or a Schottky bridge<small class="where">A black square block with four metal tabs marked ~, ~, + and −. Electronics or electrical supply stores; auto parts stores sometimes carry them.</small></span></label></li>
+    <li data-q="rosin core electrical solder" data-store="amazon"><label><input type="checkbox" id="p12"><span><em class="qty">1 roll</em> Rosin-core electrical solder<small class="where">Thin silver wire on a small spool, labeled rosin-core for electrical work (not acid-core plumbing solder). Hardware store electrical aisle.</small></span></label></li>
+    <li data-q="18 gauge primary wire red" data-store="amazon"><label><input type="checkbox" id="p13r"><span><em class="qty">1 roll</em> 18 AWG wire, red, a few feet<small class="where">Red, plastic-coated stranded wire, often labeled primary or hookup wire. Hardware store electrical aisle or auto parts stores.</small></span></label></li>
+    <li data-q="18 gauge primary wire black" data-store="amazon"><label><input type="checkbox" id="p13b"><span><em class="qty">1 roll</em> 18 AWG wire, black, a few feet<small class="where">Black version of the same wire, used for the negative side. Same aisle as the red.</small></span></label></li>
+    <li data-q="inline blade fuse holder" data-store="amazon"><label><input type="checkbox" id="p14"><span><em class="qty">1</em> Inline blade fuse holder<small class="where">A short black plastic holder with wire leads on each end that the fuse plugs into. Auto parts stores, near car fuses.</small></span></label></li>
+    <li data-q="5 amp blade fuse" data-store="amazon"><label><input type="checkbox" id="p14f"><span><em class="qty">1 (+1 spare)</em> 5 A blade fuse<small class="where">Small flat plastic fuse with two prongs; 5 A ones are usually tan. Auto parts stores or any gas station with car supplies.</small></span></label></li>
+    <li data-q="small zip ties" data-store="amazon"><label><input type="checkbox" id="p10"><span><em class="qty">1 pack</em> Small zip ties (hold coils to the stator)<small class="where">Small plastic cable ties, 4 to 8 inches long. Hardware, electrical or dollar stores.</small></span></label></li>
+  </ul>
+  <h2>Axle and bearings</h2>
+  <ul class="do">
+    <li data-q="608-2RS bearings" data-store="amazon"><label><input type="checkbox" id="p19"><span><em class="qty">2</em> 608-2RS sealed bearings (8 mm bore, 22 mm outside)<small class="where">Steel ring bearings about the size of a nickel, the same ones used in skateboard wheels. Skate shops, sporting goods or hardware stores.</small></span></label></li>
+    <li data-q="5/16 in threaded rod 3 ft" data-store="amazon"><label><input type="checkbox" id="p5"><span><em class="qty">1</em> 5/16" threaded steel rod, 3 ft<small class="where">A steel rod threaded along its whole length, sold in 2-, 3- or 6-ft lengths. Hardware store fastener or rod aisle.</small></span></label></li>
+    <li data-q="5/16 in hex nuts" data-store="amazon"><label><input type="checkbox" id="p6"><span><em class="qty">10</em> 5/16" hex nuts<small class="where">Six-sided nuts sized for 5/16&quot; threads. Hardware store fastener bins.</small></span></label></li>
+    <li data-q="5/16 in lock washers" data-store="amazon"><label><input type="checkbox" id="p6l"><span><em class="qty">10</em> 5/16" lock washers<small class="where">Split-ring washers that bite in so the nuts don&#x27;t loosen. Next to the nuts in the fastener bins.</small></span></label></li>
+    <li data-q="1/4 in x 1 in fender washer zinc steel" data-store="amazon"><label><input type="checkbox" id="p7"><span><em class="qty">8</em> ¼" × 1" steel fender washers (1" outside diameter, zinc-plated)<small class="where">Flat steel washers with a ¼" hole and a 1" outside edge. Pick an outside size equal to or slightly bigger than your magnets: 1" fits magnets up to 1"; for larger magnets use 5/16" × 1¼". Not stainless or aluminum: a magnet must stick to it. Hardware store fastener bins.</small></span></label></li>
+  </ul>
+  <h2>Terminals</h2>
+  <ul class="do">
+    <li data-q="#8-32 x 1 in machine screws brass" data-store="amazon"><label><input type="checkbox" id="p11"><span><em class="qty">2</em> #8-32 × 1" machine screws (brass or stainless)<small class="where">Small screws with machine threads, about 1 inch long; brass or stainless resists rust. Hardware store specialty fastener drawers.</small></span></label></li>
+    <li data-q="#8-32 hex nuts" data-store="amazon"><label><input type="checkbox" id="p11n"><span><em class="qty">6</em> #8-32 hex nuts<small class="where">Small hex nuts that fit #8-32 screws. Same fastener drawers.</small></span></label></li>
+    <li data-q="#8-32 wing nuts" data-store="amazon"><label><input type="checkbox" id="p11w"><span><em class="qty">2</em> #8-32 wing nuts (optional)<small class="where">Nuts with two &#x27;wings&#x27; you can turn by hand, for tool-free wire changes. Same fastener drawers.</small></span></label></li>
+    <li data-q="#8 flat washers" data-store="amazon"><label><input type="checkbox" id="p11f"><span><em class="qty">8</em> #8 flat washers<small class="where">Small flat washers that fit #8 screws. Same fastener drawers.</small></span></label></li>
+  </ul>
+  <h2>Frame, discs and wheel</h2>
+  <ul class="do">
+    <li data-q="3/16 in tempered hardboard 2 ft x 4 ft" data-store="amazon"><label><input type="checkbox" id="p1"><span><em class="qty">1 panel</em> 3/16" tempered hardboard, 2'×4' panel (stator and rotor discs)<small class="where">A thin, smooth brown fiberboard panel, about 1/8&quot; to 3/16&quot; thick. Home center lumber or panel aisle; small 2x4 ft pieces are common.</small></span></label></li>
+    <li data-q="1/2 in plywood project panel" data-store="amazon"><label><input type="checkbox" id="p4"><span><em class="qty">1 panel</em> Plywood, ½" or ¾", small panel (wheel hub, bearing blocks)<small class="where">A small sheet of plywood, often sold as a 2x2 or 2x4 ft project panel. Home center lumber aisle or craft stores.</small></span></label></li>
+    <li data-q="2x4 lumber" data-store="amazon"><label><input type="checkbox" id="p8"><span><em class="qty">1 (8 ft) or 44" total</em> 2x4 (24" base, two 10" uprights)<small class="where">Standard construction lumber. Any lumber yard or home center; ask them to cut it to 24&quot;, 10&quot; and 10&quot;.</small></span></label></li>
+    <li data-q="1 in PVC 45 degree elbow" data-store="amazon"><label><input type="checkbox" id="p3"><span><em class="qty">4</em> 1" PVC 45° elbows (cut in half = 8 cups)<small class="where">White plastic pipe fittings bent at 45 degrees, for 1&quot; pipe. Home center plumbing aisle.</small></span></label></li>
+    <li data-q="3/4 in PVC schedule 40 pipe 24 in" data-store="amazon"><label><input type="checkbox" id="p2"><span><em class="qty">1 (24")</em> ¾" PVC Sch 40 (coil winding form)<small class="where">White plastic plumbing pipe, ¾&quot; size, schedule 40. Home center plumbing aisle; many sell short 2-ft pieces.</small></span></label></li>
+    <li data-q="wood screws 1-1/4 in" data-store="amazon"><label><input type="checkbox" id="p15w"><span><em class="qty">1 small box</em> Wood screws, 1¼"<small class="where">Coarse-thread screws for wood, about 1¼&quot; long. Hardware store fastener aisle.</small></span></label></li>
+  </ul>
+  <h2>Glue and finishing</h2>
+  <ul class="do">
+    <li data-q="5 minute epoxy" data-store="amazon"><label><input type="checkbox" id="p9"><span><em class="qty">1</em> 5-minute epoxy or JB Weld<small class="where">Two-part glue in a twin syringe or two tubes that you mix. Hardware, auto parts or craft stores.</small></span></label></li>
+    <li data-q="220 grit sandpaper" data-store="amazon"><label><input type="checkbox" id="p15"><span><em class="qty">1 sheet</em> 220-grit sandpaper (strips wire enamel)<small class="where">Fine sandpaper sheets; 220 grit is smooth enough for stripping wire enamel. Hardware or paint aisle.</small></span></label></li>
+    <li data-q="epoxy mixing sticks" data-store="amazon"><label><input type="checkbox" id="t-ems"><span><em class="qty">1 pack</em> Epoxy mixing sticks<small class="where">Wooden craft sticks or tongue depressors for mixing epoxy. Craft or dollar stores.</small></span></label></li>
+    <li data-q="nitrile gloves" data-store="amazon"><label><input type="checkbox" id="t-gl"><span><em class="qty">1 box</em> Nitrile gloves<small class="where">Thin disposable gloves that protect your hands from epoxy. Pharmacies, grocery or hardware stores.</small></span></label></li>
+  </ul>
+  <h2>Testing</h2>
+  <ul class="do">
+    <li data-q="digital multimeter" data-store="amazon"><label><input type="checkbox" id="p20"><span><em class="qty">1</em> Multimeter (ohms, AC V, DC V, 10 A)<small class="where">A handheld meter with a dial and two probe leads; needs ohms, AC volts, DC volts and a 10 A setting. Hardware or auto parts stores.</small></span></label></li>
+    <li data-q="12V bulb with leads" data-store="amazon"><label><input type="checkbox" id="t-bulb"><span><em class="qty">1</em> 12 V bulb as a test load<small class="where">Any small 12-volt bulb, such as an RV or car bulb, with two wires attached. Auto parts or RV supply stores.</small></span></label></li>
+    <li data-q="garden hose nozzle" data-store="amazon"><label><input type="checkbox" id="p15n"><span><em class="qty">1</em> Hose nozzle, if you don't have one<small class="where">A spray nozzle that screws onto a garden hose and makes a narrow jet. Garden centers or hardware stores.</small></span></label></li>
+  </ul>
+  <h2>Cutting tools</h2>
+  <ul class="do">
+    <li data-q="jigsaw" data-store="amazon"><label><input type="checkbox" id="t-jig"><span><em class="qty">1</em> Jigsaw<small class="where">A handheld power saw with a short up-and-down blade, used for cutting curves. Tool section; also easy to borrow or rent.</small></span></label></li>
+    <li data-q="hacksaw" data-store="amazon"><label><input type="checkbox" id="t-hack"><span><em class="qty">1</em> Hacksaw<small class="where">A metal frame saw with a fine-tooth blade, for plastic pipe and metal rod. Hardware store hand-tool aisle.</small></span></label></li>
+    <li data-q="flush side cutters" data-store="amazon"><label><input type="checkbox" id="t-side"><span><em class="qty">1</em> Side cutters<small class="where">Small pliers-style cutters with sharp jaws for snipping wire. Hardware store hand-tool or electrical aisle.</small></span></label></li>
+    <li data-q="utility knife" data-store="amazon"><label><input type="checkbox" id="t-uk"><span><em class="qty">1</em> Utility knife<small class="where">A box cutter with a retractable blade. Any hardware or office store.</small></span></label></li>
+  </ul>
+  <h2>Drill and bits</h2>
+  <ul class="do">
+    <li data-q="cordless drill" data-store="amazon"><label><input type="checkbox" id="t-drill"><span><em class="qty">1</em> Cordless drill (also used for the spin test)<small class="where">A battery-powered drill/driver. Tool section, or borrow one.</small></span></label></li>
+    <li data-q="7/8 in spade bit" data-store="amazon"><label><input type="checkbox" id="t-b78"><span><em class="qty">1</em> 7/8" spade or Forstner bit (bearing holes)<small class="where">A flat paddle-shaped wood bit that cuts a 7/8&quot; hole. Hardware store drill-bit section.</small></span></label></li>
+    <li data-q="3/8 in drill bit" data-store="amazon"><label><input type="checkbox" id="t-b38"><span><em class="qty">1</em> 3/8" drill bit (stator center)<small class="where">A standard twist drill bit, 3/8&quot;. Hardware store drill-bit section; often in a set.</small></span></label></li>
+    <li data-q="5/16 in drill bit" data-store="amazon"><label><input type="checkbox" id="t-b516"><span><em class="qty">1</em> 5/16" drill bit (rotor and wheel centers)<small class="where">A standard twist drill bit, 5/16&quot;. Hardware store drill-bit section; often in a set.</small></span></label></li>
+    <li data-q="3/16 in drill bit" data-store="amazon"><label><input type="checkbox" id="t-b316"><span><em class="qty">1</em> 3/16" drill bit (terminal screws)<small class="where">A standard twist drill bit, 3/16&quot;. Hardware store drill-bit section; often in a set.</small></span></label></li>
+    <li data-q="1/8 in drill bit" data-store="amazon"><label><input type="checkbox" id="t-b18"><span><em class="qty">1</em> ⅛" drill bit (zip ties, pilot holes)<small class="where">A small twist drill bit, ⅛&quot;. Hardware store drill-bit section; often in a set.</small></span></label></li>
+  </ul>
+  <h2>Electrical tools</h2>
+  <ul class="do">
+    <li data-q="soldering iron 60W" data-store="amazon"><label><input type="checkbox" id="t-iron"><span><em class="qty">1</em> Soldering iron, 30–60 W<small class="where">A pencil-shaped electric tool that melts solder. Hardware stores, electronics or hobby shops.</small></span></label></li>
+    <li data-q="wire strippers" data-store="amazon"><label><input type="checkbox" id="t-strip"><span><em class="qty">1</em> Wire strippers<small class="where">Pliers with sized notches that remove wire insulation cleanly. Hardware store electrical aisle.</small></span></label></li>
+    <li data-q="heat shrink tubing kit" data-store="amazon"><label><input type="checkbox" id="t-hs"><span><em class="qty">1 kit</em> Heat-shrink tubing<small class="where">Plastic tubing that shrinks tight over a joint when heated. Hardware electrical aisle or auto parts stores.</small></span></label></li>
+    <li data-q="electrical tape" data-store="amazon"><label><input type="checkbox" id="t-et"><span><em class="qty">1 roll</em> Electrical tape<small class="where">Black vinyl tape for insulating wire joints. Any hardware or electrical aisle.</small></span></label></li>
+  </ul>
+  <h2>Measuring and marking</h2>
+  <ul class="do">
+    <li data-q="tape measure" data-store="amazon"><label><input type="checkbox" id="t-tape"><span><em class="qty">1</em> Tape measure<small class="where">A retractable steel tape measure. Any hardware store.</small></span></label></li>
+    <li data-q="speed square" data-store="amazon"><label><input type="checkbox" id="t-sq"><span><em class="qty">1</em> Square<small class="where">A metal right-angle tool for marking straight cuts; a speed square works. Hardware store hand-tool aisle.</small></span></label></li>
+    <li data-q="protractor" data-store="amazon"><label><input type="checkbox" id="t-pro"><span><em class="qty">1</em> Protractor (45° spacing)<small class="where">A clear half-circle with degree marks, for spacing parts 45° apart. Office, school-supply or craft stores.</small></span></label></li>
+    <li data-q="drawing compass" data-store="amazon"><label><input type="checkbox" id="t-comp"><span><em class="qty">1</em> Compass, or string and pencil<small class="where">A drawing compass for circles; a string tied to a pencil works too. School-supply or office stores.</small></span></label></li>
+    <li data-q="fine point permanent marker" data-store="amazon"><label><input type="checkbox" id="t-mark"><span><em class="qty">1</em> Fine-point marker<small class="where">A fine-tip permanent marker. Office or hardware stores.</small></span></label></li>
+    <li data-q="masking tape" data-store="amazon"><label><input type="checkbox" id="t-mt"><span><em class="qty">1 roll</em> Masking tape (S/E and pole labels)<small class="where">Tan paper tape you can write on, for labeling leads and magnets. Paint aisle or office stores.</small></span></label></li>
+  </ul>
+  <h2>Assembly tools</h2>
+  <ul class="do">
+    <li data-q="1/2 in combination wrench" data-store="amazon"><label><input type="checkbox" id="t-wr"><span><em class="qty">2</em> ½" wrenches (5/16" nuts)<small class="where">Two ½&quot; wrenches (or a wrench and a socket) to tighten the 5/16&quot; nuts against each other. Hardware store hand-tool aisle.</small></span></label></li>
+    <li data-q="screwdriver set" data-store="amazon"><label><input type="checkbox" id="t-sd"><span><em class="qty">1 set</em> Screwdrivers<small class="where">Phillips and flat screwdrivers. Any hardware store.</small></span></label></li>
+    <li data-q="spring clamps" data-store="amazon"><label><input type="checkbox" id="t-cl"><span><em class="qty">4</em> Small clamps<small class="where">Small spring clamps that hold parts while glue sets. Hardware store or craft stores.</small></span></label></li>
+  </ul>
+  <h2>Safety</h2>
+  <ul class="do">
+    <li data-q="safety glasses" data-store="amazon"><label><input type="checkbox" id="t-sg"><span><em class="qty">1 pair</em> Safety glasses<small class="where">Clear protective glasses for drilling and cutting. Hardware store safety section.</small></span></label></li>
+    <li data-q="metal tin with lid" data-store="amazon"><label><input type="checkbox" id="t-tin"><span><em class="qty">1</em> Steel tin with lid (magnet storage)<small class="where">Any metal tin with a lid, such as a mint or cookie tin, to keep magnets contained. Reuse one from the kitchen.</small></span></label></li>
+  </ul>
+  <h2>Optional: sizing the creek</h2>
+  <ul class="do">
+    <li data-q="water pressure gauge hose thread" data-store="amazon"><label><input type="checkbox" id="t-pg"><span><em class="qty">1</em> Pressure gauge with hose fitting<small class="where">A round pressure gauge that screws onto a garden hose. Hardware store plumbing or garden aisle.</small></span></label></li>
+    <li data-q="5 gallon bucket" data-store="amazon"><label><input type="checkbox" id="t-bk"><span><em class="qty">1</em> 5-gallon bucket<small class="where">A standard 5-gallon plastic bucket. Any hardware store.</small></span></label></li>
+    <li data-q="stopwatch" data-store="amazon"><label><input type="checkbox" id="t-sw"><span><em class="qty">1</em> Stopwatch<small class="where">Any stopwatch; a phone timer works. Use what you have.</small></span></label></li>
+  </ul>
+  <div class="links">
+    <a href="https://docs.rs-online.com/bccf/A700000014623443.pdf">608 bearing specs</a>
+  </div>
+</section>
+
+<section class="step" id="coils" data-t="Wind coils">
+  <p class="k">Step 2</p>
+  <h1>Wind 8 identical coils</h1>
+  <p>Wind every coil the same direction. You'll get the alternating pattern later by how you connect them. This is the simplest way to get it right.</p>
+  <figure>
+    <svg viewBox="0 0 640 240" role="img" aria-label="Coil wound on PVC form with start and end leads">
+      <rect x="40" y="96" width="560" height="48" rx="6" fill="var(--surf2)" stroke="var(--outline)" stroke-width="2"/>
+      <g stroke="var(--copper)" stroke-width="5">
+        <line x1="250" y1="84" x2="250" y2="156"/><line x1="262" y1="80" x2="262" y2="160"/><line x1="274" y1="78" x2="274" y2="162"/><line x1="286" y1="78" x2="286" y2="162"/><line x1="298" y1="78" x2="298" y2="162"/><line x1="310" y1="78" x2="310" y2="162"/><line x1="322" y1="78" x2="322" y2="162"/><line x1="334" y1="78" x2="334" y2="162"/><line x1="346" y1="80" x2="346" y2="160"/><line x1="358" y1="84" x2="358" y2="156"/>
+      </g>
+      <rect x="242" y="96" width="10" height="48" fill="var(--outline)" opacity=".5"/><rect x="356" y="96" width="10" height="48" fill="var(--outline)" opacity=".5"/>
+      <path d="M250 84 C230 50 200 40 160 40" stroke="var(--copper)" stroke-width="3" fill="none"/>
+      <path d="M358 156 C380 196 410 204 450 204" stroke="var(--copper)" stroke-width="3" fill="none"/>
+      <circle cx="160" cy="40" r="6" fill="var(--pri)"/><circle cx="450" cy="204" r="6" fill="var(--pri)"/>
+      <text x="150" y="46" text-anchor="end" font-size="22" font-weight="500">S (start)</text>
+      <text x="462" y="210" font-size="22" font-weight="500">E (end)</text>
+      <text x="304" y="60" text-anchor="middle" font-size="20" class="q">200 turns, same direction</text>
+      <text x="520" y="126" text-anchor="middle" font-size="18" class="q">¾" PVC form</text>
+      <text x="304" y="196" text-anchor="middle" font-size="18" class="q">tape stops</text>
+    </svg>
+    <figcaption>Two discs on the pipe keep each coil about ½" wide and about ¼" thick. The wire piles up between them. Tag the start lead "S".</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="c1"><span>Make a bobbin on the ¾" PVC: two cardboard discs (about 1¾" across) or fender washers, ½" apart with a ½" spacer between them, taped tight. Tape alone lets the wire fall over the edge. Before winding, wrap the pipe between the discs with one layer of paper or masking tape, so the finished coil slides off.</span></label></li>
+    <li><label><input type="checkbox" id="c2"><span>Leave 4" of wire free, put tape on it, and write <b>S</b>. Wind 200 tight, even turns, always the same direction. Keep the wire taut and let it pile up between the discs. Neat layers are not needed ("wild winding" works fine). Chuck the pipe in a drill on slow speed and guide the wire with your fingers.</span></label></li>
+    <li><label><input type="checkbox" id="c3"><span>Leave 4" at the end (E). Wrap a zip tie or tape around the coil, then slide it off the pipe. The coils come off the form; only the coils go on the stator.</span></label></li>
+    <li><label><input type="checkbox" id="c4"><span>Repeat until you have 8 coils. Count carefully: equal turns give equal voltage.</span></label></li>
+    <li><label><input type="checkbox" id="c5"><span>Sand ½" of enamel off each lead until it's bright copper.</span></label></li>
+    <li><label><input type="checkbox" id="c6"><span>Meter on ohms: each coil should read about <b>1 Ω</b>. OL means a broken wire or enamel left on the lead.</span></label></li>
+  </ul>
+  <div class="note"><b>Coil stuck on the pipe?</b>Don't force it; that can break the thin wire. Remove the tape and the outer disc, then twist the coil gently as you push. If it still won't move, saw through the pipe just outside each side of the coil and leave that short PVC ring inside as the coil's core. Plastic doesn't change the output. Trim the ring flush with the coil so it lies flat on the stator, and keep the saw away from the wire.</div>
+  <div class="note"><b>Tip</b>A wider coil (up to ¾", about 8 layers) is fine; the turn count matters, not the shape. Make a tick mark every 25 turns, or chuck the pipe in a drill on slow speed and count turns.</div>
+</section>
+
+<section class="step" id="stator" data-t="Stator">
+  <p class="k">Step 3</p>
+  <h1>Mount the coils on the stator disc</h1>
+  <p>The stator is the part that doesn't move. Space the coils evenly, 45° apart, on a circle that lines up with the magnets.</p>
+  <figure>
+    <svg viewBox="0 0 400 400" role="img" aria-label="Stator disc with 8 coils at 45 degree spacing">
+      <circle cx="200" cy="200" r="185" fill="var(--board)" opacity=".55"/>
+      <circle cx="200" cy="200" r="120" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <g fill="none" stroke="var(--copper)" stroke-width="16">
+        <circle cx="320" cy="200" r="30"/><circle cx="284.9" cy="284.9" r="30"/><circle cx="200" cy="320" r="30"/><circle cx="115.1" cy="284.9" r="30"/><circle cx="80" cy="200" r="30"/><circle cx="115.1" cy="115.1" r="30"/><circle cx="200" cy="80" r="30"/><circle cx="284.9" cy="115.1" r="30"/>
+      </g>
+      <g font-size="20" font-weight="700" text-anchor="middle">
+        <text x="320" y="207">1</text><text x="284.9" y="292">2</text><text x="200" y="327">3</text><text x="115.1" y="292">4</text><text x="80" y="207">5</text><text x="115.1" y="122">6</text><text x="200" y="87">7</text><text x="284.9" y="122">8</text>
+      </g>
+      <circle cx="200" cy="200" r="12" fill="var(--bg)" stroke="var(--outline)" stroke-width="2"/>
+      <text x="200" y="240" text-anchor="middle" font-size="16" class="q">⅜" hole</text>
+      <text x="200" y="168" text-anchor="middle" font-size="16" class="q">coil circle</text>
+    </svg>
+    <figcaption>Number the coils 1–8 going around. The axle passes through a loose center hole; the stator never touches it.</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="s1"><span>Lay the 8 coils in a ring, edges about ¼" apart. Measure the ring: that's your coil circle. Add 2" for the disc size (often about 8").</span></label></li>
+    <li><label><input type="checkbox" id="s2"><span>Cut two hardboard discs this size, one for the stator and one for the rotor.</span></label></li>
+    <li><label><input type="checkbox" id="s3"><span>On the stator, draw the coil circle and mark 8 points 45° apart. Drill a ⅜" center hole so the 5/16" rod passes freely.</span></label></li>
+    <li><label><input type="checkbox" id="s4"><span>Drill small holes beside each coil and zip-tie the coils down, all with the same side facing up.</span></label></li>
+    <li><label><input type="checkbox" id="s5"><span>Leave the leads loose for the next step. Don't coat with epoxy yet.</span></label></li>
+  </ul>
+</section>
+
+<section class="step" id="wire" data-t="Wire coils">
+  <p class="k">Step 4</p>
+  <h1>Connect the coils end-to-end, then start-to-start</h1>
+  <p>Each magnet passing a coil has the opposite pole to its neighbor. Connecting identical coils this way flips every other coil, so all 8 add together.</p>
+  <figure>
+    <svg viewBox="0 0 640 270" role="img" aria-label="Series wiring alternating end to end and start to start">
+      <g fill="none" stroke="var(--pri)" stroke-width="3">
+        <path d="M64 108 Q104 58 144 108"/><path d="M224 108 Q264 58 304 108"/><path d="M384 108 Q424 58 464 108"/><path d="M544 108 Q584 58 624 108"/>
+        <path d="M116 162 Q156 212 196 162"/><path d="M276 162 Q316 212 356 162"/><path d="M436 162 Q476 212 516 162"/>
+      </g>
+      <g fill="none" stroke="var(--copper)" stroke-width="10">
+        <circle cx="50" cy="135" r="22"/><circle cx="130" cy="135" r="22"/><circle cx="210" cy="135" r="22"/><circle cx="290" cy="135" r="22"/><circle cx="370" cy="135" r="22"/><circle cx="450" cy="135" r="22"/><circle cx="530" cy="135" r="22"/><circle cx="610" cy="135" r="22"/>
+      </g>
+      <g font-size="18" font-weight="700" text-anchor="middle">
+        <text x="50" y="141">1</text><text x="130" y="141">2</text><text x="210" y="141">3</text><text x="290" y="141">4</text><text x="370" y="141">5</text><text x="450" y="141">6</text><text x="530" y="141">7</text><text x="610" y="141">8</text>
+      </g>
+      <path d="M36 162 V236" stroke="var(--ink)" stroke-width="3"/><path d="M596 162 V236" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="36" cy="240" r="7" fill="var(--ink)"/><circle cx="596" cy="240" r="7" fill="var(--ink)"/>
+      <text x="50" y="264" font-size="18" font-weight="500">Output A</text>
+      <text x="584" y="264" text-anchor="end" font-size="18" font-weight="500">Output B</text>
+      <text x="320" y="32" text-anchor="middle" font-size="20" class="q">E to E (top)</text>
+      <text x="320" y="222" text-anchor="middle" font-size="20" class="q">S to S (bottom)</text>
+    </svg>
+    <figcaption>Drawn in a line for clarity; on the disc they stay in their ring. Coil 1's S and coil 8's S are the two outputs.</figcaption>
+  </figure>
+  <table class="stack">
+    <thead><tr><th>Join</th><th>Leads</th></tr></thead>
+    <tbody>
+      <tr><td>1 → 2</td><td>E to E</td></tr><tr><td>2 → 3</td><td>S to S</td></tr>
+      <tr><td>3 → 4</td><td>E to E</td></tr><tr><td>4 → 5</td><td>S to S</td></tr>
+      <tr><td>5 → 6</td><td>E to E</td></tr><tr><td>6 → 7</td><td>S to S</td></tr>
+      <tr><td>7 → 8</td><td>E to E</td></tr><tr><td>Free</td><td>1-S and 8-S go to the terminals</td></tr>
+    </tbody>
+  </table>
+  <ul class="do">
+    <li><label><input type="checkbox" id="w1"><span>Twist each pair, solder it, and tape or heat-shrink the joint.</span></label></li>
+    <li><label><input type="checkbox" id="w2"><span>Drill two holes near the edge and fit the #8 machine screws as terminals. Connect 1-S and 8-S to them.</span></label></li>
+    <li><label><input type="checkbox" id="w3"><span>Measure ohms across the terminals: about <b>8–10 Ω</b> (8 coils × about 1 Ω each).</span></label></li>
+    <li><label><input type="checkbox" id="w4"><span>Wave a magnet past coil 1 with the meter on AC mV. The reading should jump.</span></label></li>
+    <li><label><input type="checkbox" id="w5"><span>Once the spin test (step 9) passes, coat the coils with thin epoxy to seal them and make the face flat.</span></label></li>
+  </ul>
+  <div class="note"><b>If output is low later</b>One coil is probably connected backwards. Swap that coil's two leads and test again.</div>
+</section>
+
+<section class="step" id="rotor" data-t="Rotor">
+  <p class="k">Step 5</p>
+  <h1>Build the rotor with alternating poles</h1>
+  <p>Put the magnets on the second disc, on the same circle as the coils. Each magnet goes on a steel washer with the poles alternating N, S, N, S.</p>
+  <figure>
+    <svg viewBox="0 0 400 400" role="img" aria-label="Rotor disc with 8 magnets alternating north and south">
+      <circle cx="200" cy="200" r="185" fill="var(--board)" opacity=".55"/>
+      <g fill="var(--steel)" opacity=".7">
+        <circle cx="320" cy="200" r="36"/><circle cx="284.9" cy="284.9" r="36"/><circle cx="200" cy="320" r="36"/><circle cx="115.1" cy="284.9" r="36"/><circle cx="80" cy="200" r="36"/><circle cx="115.1" cy="115.1" r="36"/><circle cx="200" cy="80" r="36"/><circle cx="284.9" cy="115.1" r="36"/>
+      </g>
+      <g fill="#0057D1"><circle cx="320" cy="200" r="27"/><circle cx="200" cy="320" r="27"/><circle cx="80" cy="200" r="27"/><circle cx="200" cy="80" r="27"/></g>
+      <g fill="var(--copper)"><circle cx="284.9" cy="284.9" r="27"/><circle cx="115.1" cy="284.9" r="27"/><circle cx="115.1" cy="115.1" r="27"/><circle cx="284.9" cy="115.1" r="27"/></g>
+      <g font-size="22" font-weight="700" text-anchor="middle" style="fill:#fff">
+        <text x="320" y="208" style="fill:#fff">N</text><text x="284.9" y="293" style="fill:#fff">S</text><text x="200" y="328" style="fill:#fff">N</text><text x="115.1" y="293" style="fill:#fff">S</text><text x="80" y="208" style="fill:#fff">N</text><text x="115.1" y="123" style="fill:#fff">S</text><text x="200" y="88" style="fill:#fff">N</text><text x="284.9" y="123" style="fill:#fff">S</text>
+      </g>
+      <circle cx="200" cy="200" r="9" fill="var(--bg)" stroke="var(--outline)" stroke-width="2"/>
+      <text x="200" y="236" text-anchor="middle" font-size="16" class="q">5/16" snug hole</text>
+    </svg>
+    <figcaption>Face up toward the coils: N, S, N, S around the ring. The gray ring is the steel washer under each magnet.</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="r1"><span>Find each magnet's poles: stack the magnets, then mark the top face of every magnet with tape. Every taped face is the same pole.</span></label></li>
+    <li><label><input type="checkbox" id="r2"><span>Drill a snug 5/16" center hole in the rotor disc. Draw the same coil circle and 8 marks 45° apart.</span></label></li>
+    <li><label><input type="checkbox" id="r3"><span>Epoxy a steel washer on each mark.</span></label></li>
+    <li><label><input type="checkbox" id="r4"><span>Epoxy a magnet on each washer, alternating taped face up and taped face down. Place one at a time; they'll jump toward each other.</span></label></li>
+    <li><label><input type="checkbox" id="r5"><span>Check: neighbors pull on each other, and every second magnet pushes the same way. Let the epoxy cure fully.</span></label></li>
+  </ul>
+  <div class="note warn"><b>Watch out</b>These magnets snap together hard enough to pinch skin or chip. Keep loose magnets in a closed steel tin, out of small children's reach.</div>
+</section>
+
+<section class="step" id="frame" data-t="Frame + axle">
+  <p class="k">Step 6</p>
+  <h1>Build the frame and set a 1–3 mm gap</h1>
+  <p>Two bearings carry a steel rod. The stator is fixed to one upright, and the rotor spins just in front of it. A smaller gap gives more voltage, as long as nothing rubs.</p>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Side view of frame with bearings, rod, stator, rotor and wheel">
+      <rect x="40" y="246" width="560" height="24" rx="4" fill="var(--board)"/>
+      <rect x="150" y="80" width="26" height="166" rx="3" fill="var(--board)"/>
+      <rect x="470" y="80" width="26" height="166" rx="3" fill="var(--board)"/>
+      <line x1="60" y1="130" x2="600" y2="130" stroke="var(--steel)" stroke-width="7"/>
+      <rect x="152" y="118" width="22" height="24" rx="3" fill="var(--ink2)"/><rect x="472" y="118" width="22" height="24" rx="3" fill="var(--ink2)"/>
+      <rect x="182" y="58" width="12" height="144" rx="3" fill="var(--board)" stroke="var(--outline)"/>
+      <rect x="194" y="66" width="10" height="26" fill="var(--copper)"/><rect x="194" y="168" width="10" height="26" fill="var(--copper)"/>
+      <rect x="216" y="66" width="8" height="26" fill="var(--pri)"/><rect x="216" y="168" width="8" height="26" fill="var(--pri)"/>
+      <rect x="224" y="64" width="5" height="30" fill="var(--steel)"/><rect x="224" y="166" width="5" height="30" fill="var(--steel)"/>
+      <rect x="229" y="58" width="12" height="144" rx="3" fill="var(--board)" stroke="var(--outline)"/>
+      <rect x="241" y="122" width="10" height="16" fill="var(--ink2)"/>
+      <rect x="560" y="70" width="14" height="120" rx="3" fill="var(--board)" stroke="var(--outline)"/>
+      <g fill="var(--water)"><rect x="552" y="62" width="30" height="16" rx="6"/><rect x="552" y="182" width="30" height="16" rx="6"/></g>
+      <rect x="546" y="122" width="10" height="16" fill="var(--ink2)"/><rect x="578" y="122" width="10" height="16" fill="var(--ink2)"/>
+      <line x1="205" y1="44" x2="215" y2="44" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M205 36 V52 M215 36 V52" stroke="var(--ink)" stroke-width="2"/>
+      <text x="210" y="28" text-anchor="middle" font-size="18" font-weight="700">gap 1–3 mm</text>
+      <text x="163" y="294" text-anchor="middle" font-size="17">bearing</text>
+      <text x="483" y="294" text-anchor="middle" font-size="17">bearing</text>
+      <text x="80" y="224" font-size="17">stator (fixed)</text>
+      <text x="268" y="224" font-size="17">rotor</text>
+      <text x="567" y="224" text-anchor="middle" font-size="17">wheel</text>
+      <text x="360" y="118" text-anchor="middle" font-size="17" class="q">5/16" steel rod</text>
+      <text x="268" y="150" font-size="15" class="q">lock nuts</text>
+    </svg>
+    <figcaption>Side view. The stator is screwed to the left upright on spacers; the rotor and wheel are locked to the rod with nuts on both sides.</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="f1"><span>Cut a 2x4 base about 24" long and two uprights about 10" tall. Screw the uprights about 12" apart.</span></label></li>
+    <li><label><input type="checkbox" id="f2"><span>Drill a 7/8" (22 mm) hole at the same height in each upright. Press a 608 bearing into each and add a little epoxy around the edge.</span></label></li>
+    <li><label><input type="checkbox" id="f3"><span>Slide the rod through both bearings. It should spin with a flick and coast.</span></label></li>
+    <li><label><input type="checkbox" id="f4"><span>Mount the stator to the inside of the left upright on short spacers, coils facing in, centered on the rod. The rod must not touch it.</span></label></li>
+    <li><label><input type="checkbox" id="f5"><span>Thread the rotor onto the rod, magnets facing the coils. Lock it with a nut and lock washer on each side.</span></label></li>
+    <li><label><input type="checkbox" id="f6"><span>Run the nuts in until the gap is 1–3 mm. A stack of 2 credit cards is about 1.5 mm. Spin it: no rubbing anywhere.</span></label></li>
+  </ul>
+  <div class="note"><b>Tip</b>The magnets pull the rotor toward the stator. Tighten both nuts hard so the gap can't close.</div>
+</section>
+
+<section class="step" id="wheel" data-t="Water wheel">
+  <p class="k">Step 7</p>
+  <h1>Make the water wheel from PVC cups</h1>
+  <p>Cups catch a water jet much better than flat paddles. Cut 1" PVC 45° elbows in half lengthwise and you have 8 cups.</p>
+  <figure>
+    <svg viewBox="0 0 400 360" role="img" aria-label="Water wheel with 8 cups and a tangential water jet">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--water)"/></marker></defs>
+      <circle cx="200" cy="190" r="110" fill="var(--board)" opacity=".55"/>
+      <g fill="none" stroke="var(--water)" stroke-width="10" stroke-linecap="round">
+        <path d="M290 175 a18 18 0 0 1 22 30"/><path d="M267 265 a18 18 0 0 1 -9 36"/><path d="M185 280 a18 18 0 0 1 -30 22"/><path d="M110 205 a18 18 0 0 1 -22 -30"/>
+        <path d="M133 115 a18 18 0 0 1 9 -36"/><path d="M215 100 a18 18 0 0 1 30 -22"/><path d="M95 262 a18 18 0 0 1 -32 -14"/><path d="M305 118 a18 18 0 0 1 32 14"/>
+      </g>
+      <circle cx="200" cy="190" r="10" fill="var(--steel)"/>
+      <rect x="20" y="318" width="90" height="22" rx="6" fill="var(--steel)"/>
+      <path d="M112 329 H210" stroke="var(--water)" stroke-width="7" marker-end="url(#ar2)"/>
+      <text x="22" y="308" font-size="18">nozzle</text>
+      <text x="200" y="40" text-anchor="middle" font-size="18" class="q">spins counterclockwise</text>
+      <text x="230" y="335" font-size="18" class="q">jet hits cup bottoms</text>
+    </svg>
+    <figcaption>Aim the jet at the cups at the bottom of the wheel, along the rim, not at the hub.</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="h1"><span>Cut a 7–8" plywood disc. Seal it all over with epoxy or exterior paint, since bare wood swells.</span></label></li>
+    <li><label><input type="checkbox" id="h2"><span>Cut each 45° elbow in half lengthwise with a hacksaw. Sand the edges.</span></label></li>
+    <li><label><input type="checkbox" id="h3"><span>Screw or epoxy 8 cups evenly around the rim, all open sides facing the same way around.</span></label></li>
+    <li><label><input type="checkbox" id="h4"><span>Drill a snug 5/16" center hole and lock the wheel on the rod's end with nuts on both sides.</span></label></li>
+    <li><label><input type="checkbox" id="h5"><span>Put a splash shield (scrap board or plastic) between the wheel and the generator.</span></label></li>
+  </ul>
+</section>
+
+<section class="step" id="rectifier" data-t="AC to DC">
+  <p class="k">Step 8</p>
+  <h1>Turn AC into DC with a bridge rectifier</h1>
+  <p>The rectifier has four terminals. The two marked ~ take the generator's AC. The + and − terminals put out DC and stop the battery from draining back into the coils.</p>
+  <figure>
+    <svg viewBox="0 0 640 240" role="img" aria-label="Generator to bridge rectifier to fuse to battery">
+      <circle cx="80" cy="120" r="50" fill="none" stroke="var(--copper)" stroke-width="10"/>
+      <text x="80" y="128" text-anchor="middle" font-size="20" font-weight="700">AC</text>
+      <path d="M118 88 H230 V68 M118 152 H230 V172" stroke="var(--ink2)" stroke-width="3" fill="none"/>
+      <polygon points="300,40 370,110 300,180 230,110" fill="var(--surf2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="300" y="117" text-anchor="middle" font-size="18" font-weight="500">bridge</text>
+      <text x="228" y="62" text-anchor="end" font-size="22" font-weight="700">~</text>
+      <text x="228" y="196" text-anchor="end" font-size="22" font-weight="700">~</text>
+      <text x="300" y="32" text-anchor="middle" font-size="22" font-weight="700" style="fill:#D33">+</text>
+      <text x="300" y="206" text-anchor="middle" font-size="22" font-weight="700">−</text>
+      <path d="M300 40 V20 H560 V82" stroke="#D33" stroke-width="3.5" fill="none"/>
+      <rect x="424" y="10" width="54" height="20" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="451" y="25" text-anchor="middle" font-size="14" font-weight="700">5 A</text>
+      <path d="M300 180 V222 H560 V158" stroke="var(--ink)" stroke-width="3.5" fill="none"/>
+      <rect x="508" y="82" width="104" height="76" rx="8" fill="var(--pri-c)" stroke="var(--pri)" stroke-width="2.5"/>
+      <text x="560" y="128" text-anchor="middle" font-size="20" font-weight="500">12 V</text>
+      <text x="80" y="200" text-anchor="middle" font-size="17" class="q">generator</text>
+      <text x="451" y="52" text-anchor="middle" font-size="16" class="q">fuse at battery</text>
+    </svg>
+    <figcaption>Either generator lead can go to either ~ terminal. Put the fuse on the + wire, close to the battery.</figcaption>
+  </figure>
+  <ul class="do">
+    <li><label><input type="checkbox" id="d1"><span>Connect the two terminal screws to the rectifier's ~ terminals with 18 AWG wire.</span></label></li>
+    <li><label><input type="checkbox" id="d2"><span>Run red from + and black from −. Don't connect the battery yet; test first (next step).</span></label></li>
+    <li><label><input type="checkbox" id="d3"><span>When you do connect it: inline fuse on red, near the battery. Black to −, then red to +.</span></label></li>
+    <li><label><input type="checkbox" id="d4"><span>Keep the rectifier dry and off the frame's wet end. It gets warm under load.</span></label></li>
+  </ul>
+  <div class="note"><b>About charge controllers</b>At a few watts, the rectifier alone can trickle-charge a large battery safely. For a bigger setup, use a controller rated for hydro or wind with a dump load. A hydro generator shouldn't be left spinning with nothing connected.</div>
+</section>
+
+<section class="step" id="test" data-t="Test">
+  <p class="k">Step 9</p>
+  <h1>Test in stages, from no load to charging</h1>
+  <p>Each check isolates one part, so a problem points straight at its cause.</p>
+  <figure>
+    <svg viewBox="0 0 640 290" role="img" aria-label="Multimeter test setup with drill, generator, rectifier and bulb">
+      <rect x="20" y="110" width="90" height="50" rx="10" fill="var(--ink2)"/><rect x="110" y="128" width="40" height="14" fill="var(--steel)"/>
+      <text x="65" y="250" text-anchor="middle" font-size="17">drill (low)</text>
+      <circle cx="200" cy="135" r="45" fill="none" stroke="var(--copper)" stroke-width="10"/>
+      <text x="200" y="250" text-anchor="middle" font-size="17">generator</text>
+      <path d="M236 110 H300 M236 160 H300" stroke="var(--ink2)" stroke-width="3"/>
+      <polygon points="340,90 385,135 340,180 295,135" fill="var(--surf2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="340" y="250" text-anchor="middle" font-size="17">rectifier</text>
+      <path d="M340 90 V60 H520 V105 M340 180 V220 H520 V165" stroke="var(--ink2)" stroke-width="3" fill="none"/>
+      <circle cx="520" cy="135" r="30" fill="#F6D365" stroke="var(--ink)" stroke-width="2"/>
+      <text x="600" y="140" text-anchor="middle" font-size="17">12 V</text><text x="600" y="160" text-anchor="middle" font-size="17">bulb</text>
+      <rect x="420" y="20" width="90" height="70" rx="10" fill="#F2C230" stroke="var(--ink)" stroke-width="2"/>
+      <rect x="432" y="30" width="66" height="26" rx="3" fill="#E9F1E4"/>
+      <text x="465" y="49" text-anchor="middle" font-size="16" style="fill:#1A1B21">13.6 V</text>
+      <path d="M440 90 C440 100 500 98 505 112 M490 90 C490 140 500 160 505 158" stroke="#D33" stroke-width="2" fill="none"/>
+      <text x="525" y="40" font-size="16" class="q">meter</text>
+      <text x="320" y="276" text-anchor="middle" font-size="16" class="q">volts across the bulb × amps through it = watts</text>
+    </svg>
+    <figcaption>The load test. Read volts across the bulb, then amps in series, and multiply.</figcaption>
+  </figure>
+
+  <ul class="do">
+    <li><label><input type="checkbox" id="t1"><span><b>Free spin.</b> Flick the rod: it coasts, the gap stays even, nothing rubs.</span></label></li>
+    <li><label><input type="checkbox" id="t2"><span><b>Drill spin, AC.</b> Chuck the wheel end of the rod in a cordless drill on low. Meter on AC volts across the terminals. Volts should rise with speed.</span></label></li>
+    <li><label><input type="checkbox" id="t3"><span><b>Coil check.</b> At the same drill speed, measure one coil alone. The total should be about 8 × that. Much lower means a coil is reversed: swap its leads.</span></label></li>
+    <li><label><input type="checkbox" id="t4"><span><b>DC out.</b> Meter on DC volts across the rectifier's + and −. You should see steady DC.</span></label></li>
+    <li><label><input type="checkbox" id="t5"><span><b>Under load.</b> Connect a 12 V bulb across + and −. Read the volts across it, then put the meter in series on the 10A jack and read amps. <b>Watts = volts × amps.</b> This is the true output.</span></label></li>
+    <li><label><input type="checkbox" id="t6"><span><b>Water.</b> Swap the drill for a hose nozzle aimed at the cups. Compare to the drill numbers.</span></label></li>
+    <li><label><input type="checkbox" id="t7"><span><b>Charge.</b> Only when DC stays above about 13.5 V with the bulb on. Connect through the fuse and read amps going into the battery. Any positive current means it's charging.</span></label></li>
+  </ul>
+  <div class="note warn"><b>Protect your meter</b>Never touch the probes across a voltage while the red lead is in the 10A jack. That blows the meter's fuse.</div>
+  <div class="note"><b>Want more voltage?</b>Close the gap, spin faster, add turns, or add a second magnet rotor on the other side of the stator (16 magnets). The second rotor gives the biggest jump.</div>
+</section>
+
+<section class="step" id="creek" data-t="Real site">
+  <p class="k">Step 10</p>
+  <h1>Size a real site: head × flow ÷ 10 = watts</h1>
+  <p>Head is how far the water drops, in feet. Flow is how much moves, in gallons per minute. The U.S. Department of Energy's rule of thumb assumes a decent system at 50–70% efficiency.</p>
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Head is vertical drop from intake to turbine; flow measured with a bucket">
+      <path d="M20 70 L180 70 L560 240 L620 240 L620 290 L20 290Z" fill="var(--board)" opacity=".5"/>
+      <path d="M20 66 H170" stroke="var(--water)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M170 74 L520 230" stroke="var(--steel)" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="545" cy="226" r="22" fill="none" stroke="var(--copper)" stroke-width="7"/>
+      <path d="M600 70 V226" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+      <path d="M592 70 H608 M592 226 H608" stroke="var(--ink)" stroke-width="2"/>
+      <text x="590" y="155" text-anchor="end" font-size="20" font-weight="700">head (ft)</text>
+      <text x="30" y="50" font-size="18">intake</text>
+      <text x="300" y="130" font-size="18" class="q">pipe</text>
+      <text x="545" y="272" text-anchor="middle" font-size="18">generator</text>
+      <path d="M90 150 h50 l-6 60 h-38z" fill="none" stroke="var(--ink2)" stroke-width="3"/>
+      <path d="M100 196 h30" stroke="var(--water)" stroke-width="10"/>
+      <text x="115" y="236" text-anchor="middle" font-size="17">5-gal bucket</text>
+      <text x="115" y="256" text-anchor="middle" font-size="16" class="q">time the fill = flow</text>
+    </svg>
+    <figcaption>Head is the vertical drop from intake to generator, not the pipe length.</figcaption>
+  </figure>
+
+  <div class="calc">
+    <label for="head">Head (vertical drop, ft)<input id="head" type="number" inputmode="decimal" min="0" value="20"></label>
+    <label for="gpm">Flow (gallons per minute)<input id="gpm" type="number" inputmode="decimal" min="0" value="30"></label>
+    <div class="out" id="watts">60 W<small>about 1.4 kWh per day if it runs 24 hours</small></div>
+  </div>
+  <ul class="do">
+    <li><label><input type="checkbox" id="k1"><span><b>Measure flow:</b> time how long a 5-gallon bucket takes to fill from a pipe or a small dam. 60 ÷ seconds × 5 = gpm.</span></label></li>
+    <li><label><input type="checkbox" id="k2"><span><b>Measure head:</b> run a hose downhill, fill it, cap the bottom, and read a pressure gauge. Every 0.43 psi is 1 ft of head.</span></label></li>
+    <li><label><input type="checkbox" id="k3"><span>Check the stream in its driest month, since that's your guaranteed output.</span></label></li>
+  </ul>
+  <div class="note"><b>Reality check</b>This homemade unit will make far less than the formula's number. Use the formula to judge whether a site is worth a better turbine.</div>
+  <div class="note warn"><b>Before building on a stream</b>Check your state and local rules on diverting water, permits and water rights.</div>
+</section>
+
+<section class="step" id="refs" data-t="References">
+  <p class="k">Step 11</p>
+  <h1>References</h1>
+  <figure>
+    <svg viewBox="0 0 640 200" role="img" aria-label="Reading list grouped by topic">
+      <g font-size="18" text-anchor="middle">
+        <rect x="20" y="40" width="140" height="110" rx="10" fill="none" stroke="var(--copper)" stroke-width="3"/><text x="90" y="100">Generator</text>
+        <rect x="180" y="40" width="140" height="110" rx="10" fill="none" stroke="var(--water)" stroke-width="3"/><text x="250" y="100">Water wheels</text>
+        <rect x="340" y="40" width="140" height="110" rx="10" fill="none" stroke="var(--pri)" stroke-width="3"/><text x="410" y="100">Site planning</text>
+        <rect x="500" y="40" width="120" height="110" rx="10" fill="none" stroke="var(--outline)" stroke-width="3"/><text x="560" y="100">Safety</text>
+      </g>
+      <text x="320" y="186" text-anchor="middle" font-size="16" class="q">further reading, grouped the same way below</text>
+    </svg>
+    <figcaption>Where to go deeper on each part of the build.</figcaption>
+  </figure>
+
+  <h2>Generator design</h2>
+  <div class="links">
+    <a href="http://www.scoraigwind.com/pmgbooklet/itpmg.pdf">Hugh Piggott: PMG construction manual (PDF)</a>
+    <a href="https://scoraigwind.co.uk/">Hugh Piggott's blog</a>
+    <a href="https://www.allaboutcircuits.com/technical-articles/introduction-to-the-full-bridge-rectifier/">How a bridge rectifier works</a>
+  </div>
+  <h2>Water wheels</h2>
+  <div class="links">
+    <a href="https://vanhack.ca/wp/?p=56">PVC elbow-cup Pelton wheel</a>
+    <a href="https://instructables.com/id/Home-made-Pelton-Turbine-Easy-to-Make-Easy-to-Use">Homemade Pelton turbine (Instructables)</a>
+  </div>
+  <h2>Site planning</h2>
+  <div class="links">
+    <a href="https://www.energy.gov/energysaver/planning-microhydropower-system">DOE: planning a microhydro system</a>
+    <a href="https://attra.ncat.org/?p=120294">ATTRA: micro-hydro beginner's guide</a>
+  </div>
+  <h2>Parts and safety</h2>
+  <div class="links">
+    <a href="https://docs.rs-online.com/bccf/A700000014623443.pdf">608 bearing dimensions</a>
+    <a href="https://www.safekids.org/node/31275">Safe Kids: magnet risks at home</a>
+  </div>
+  <div class="note"><b>Done</b>Tap any step above to go back. Your checkmarks are saved to your account.</div>
+</section>
+
+</main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Enlarged diagram"><div class="top"><b id="lbt"></b><button type="button" id="lbx">Close</button></div><div class="body" id="lbb"></div><p id="lbc"></p></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="box">
+<h3 id="dlgt">Print or save</h3>
+<p>Each option saves a file to your device. Open it to print or keep a copy.</p>
+<button type="button" class="opt" id="o-man"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span><b>Full manual (printable)</b><small>Every step, diagram, picture and checklist. Opens with a Print button; choose a printer or Save as PDF.</small></span></button>
+<button type="button" class="opt" id="o-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span><b>Shopping list (spreadsheet)</b><small>A Have it check column first, then every part and tool with quantity, category, where to find it and its search phrase. Opens in Excel, Numbers or Google Sheets.</small></span></button>
+<div class="msg" id="dmsg" role="status" aria-live="polite"></div>
+<div class="row"><button type="button" id="dclose">Close</button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="foot"><div><button id="back">Back</button><button id="next">Next</button></div></nav>
+<script>
+const PICS={"p16": "<rect x=\"110\" y=\"40\" width=\"100\" height=\"14\" rx=\"4\" fill=\"var(--ink2)\"/><rect x=\"110\" y=\"146\" width=\"100\" height=\"14\" rx=\"4\" fill=\"var(--ink2)\"/><rect x=\"122\" y=\"54\" width=\"76\" height=\"92\" rx=\"2\" fill=\"var(--copper)\"/><line x1=\"122\" x2=\"198\" y1=\"60\" y2=\"60\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"68\" y2=\"68\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"76\" y2=\"76\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"84\" y2=\"84\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"92\" y2=\"92\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"100\" y2=\"100\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"108\" y2=\"108\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"116\" y2=\"116\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"124\" y2=\"124\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"132\" y2=\"132\" stroke=\"#9A4F20\" stroke-width=\"2\"/><line x1=\"122\" x2=\"198\" y1=\"140\" y2=\"140\" stroke=\"#9A4F20\" stroke-width=\"2\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"16\">22 AWG magnet wire<\/text>", "p17": "<ellipse cx=\"160\" cy=\"120\" rx=\"60\" ry=\"18\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"160\" cy=\"108\" rx=\"60\" ry=\"18\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"160\" cy=\"96\" rx=\"60\" ry=\"18\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"160\" cy=\"84\" rx=\"60\" ry=\"18\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"160\" cy=\"72\" rx=\"60\" ry=\"18\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><text x=\"160\" y=\"40\" text-anchor=\"middle\" font-size=\"16\">8 disc magnets<\/text>", "p18": "<rect x=\"110\" y=\"50\" width=\"100\" height=\"100\" rx=\"8\" fill=\"#2B2B2B\"/><rect x=\"118\" y=\"58\" width=\"16\" height=\"16\" rx=\"2\" fill=\"var(--steel)\"/><rect x=\"186\" y=\"58\" width=\"16\" height=\"16\" rx=\"2\" fill=\"var(--steel)\"/><rect x=\"118\" y=\"126\" width=\"16\" height=\"16\" rx=\"2\" fill=\"var(--steel)\"/><rect x=\"186\" y=\"126\" width=\"16\" height=\"16\" rx=\"2\" fill=\"var(--steel)\"/><text x=\"126\" y=\"90\" font-size=\"20\" style=\"fill:#fff\">~<\/text><text x=\"190\" y=\"90\" font-size=\"20\" style=\"fill:#fff\">+<\/text><text x=\"126\" y=\"120\" font-size=\"20\" style=\"fill:#fff\">−<\/text><text x=\"190\" y=\"120\" font-size=\"20\" style=\"fill:#fff\">~<\/text><text x=\"160\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">35 A bridge rectifier<\/text>", "p12": "<circle cx=\"160\" cy=\"95\" r=\"58\" fill=\"#BFC4CC\"/><circle cx=\"160\" cy=\"95\" r=\"22\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">solder<\/text><path d=\"M216 95 q30 0 50 40\" stroke=\"#BFC4CC\" stroke-width=\"5\" fill=\"none\"/>", "p13r": "<circle cx=\"160\" cy=\"95\" r=\"58\" fill=\"#D33\"/><circle cx=\"160\" cy=\"95\" r=\"22\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">18 AWG red<\/text>", "p13b": "<circle cx=\"160\" cy=\"95\" r=\"58\" fill=\"#222\"/><circle cx=\"160\" cy=\"95\" r=\"22\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">18 AWG black<\/text>", "p14": "<path d=\"M30 100 H110\" stroke=\"#D33\" stroke-width=\"5\"/><path d=\"M210 100 H290\" stroke=\"#D33\" stroke-width=\"5\"/><rect x=\"110\" y=\"70\" width=\"100\" height=\"60\" rx=\"12\" fill=\"#222\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">inline fuse holder<\/text>", "p14f": "<rect x=\"120\" y=\"50\" width=\"80\" height=\"60\" rx=\"8\" fill=\"#E04040\"/><rect x=\"132\" y=\"110\" width=\"18\" height=\"40\" rx=\"2\" fill=\"var(--steel)\"/><rect x=\"170\" y=\"110\" width=\"18\" height=\"40\" rx=\"2\" fill=\"var(--steel)\"/><text x=\"160\" y=\"88\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"700\">5<\/text><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">5 A blade fuse<\/text>", "p10": "<path d=\"M60 60 H250 l10 6 l-10 6 H60z\" fill=\"#EDEDED\" stroke=\"var(--outline)\"/><path d=\"M60 82 H250 l10 6 l-10 6 H60z\" fill=\"#EDEDED\" stroke=\"var(--outline)\"/><path d=\"M60 104 H250 l10 6 l-10 6 H60z\" fill=\"#EDEDED\" stroke=\"var(--outline)\"/><path d=\"M60 126 H250 l10 6 l-10 6 H60z\" fill=\"#EDEDED\" stroke=\"var(--outline)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">small zip ties<\/text>", "p19": "<circle cx=\"160\" cy=\"95\" r=\"70\" fill=\"var(--steel)\"/><circle cx=\"160\" cy=\"95\" r=\"52\" fill=\"#222\"/><circle cx=\"160\" cy=\"95\" r=\"34\" fill=\"var(--steel)\"/><circle cx=\"160\" cy=\"95\" r=\"20\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">608-2RS · 8 mm bore<\/text>", "p5": "<line x1=\"20\" y1=\"95\" x2=\"300\" y2=\"95\" stroke=\"var(--steel)\" stroke-width=\"7\"/><line x1=\"26\" y1=\"86\" x2=\"32\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"36\" y1=\"86\" x2=\"42\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"46\" y1=\"86\" x2=\"52\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"56\" y1=\"86\" x2=\"62\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"66\" y1=\"86\" x2=\"72\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"76\" y1=\"86\" x2=\"82\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"86\" y1=\"86\" x2=\"92\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"96\" y1=\"86\" x2=\"102\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"106\" y1=\"86\" x2=\"112\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"116\" y1=\"86\" x2=\"122\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"126\" y1=\"86\" x2=\"132\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"136\" y1=\"86\" x2=\"142\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"146\" y1=\"86\" x2=\"152\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"156\" y1=\"86\" x2=\"162\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"166\" y1=\"86\" x2=\"172\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"176\" y1=\"86\" x2=\"182\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"186\" y1=\"86\" x2=\"192\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"196\" y1=\"86\" x2=\"202\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"206\" y1=\"86\" x2=\"212\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"216\" y1=\"86\" x2=\"222\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"226\" y1=\"86\" x2=\"232\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"236\" y1=\"86\" x2=\"242\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"246\" y1=\"86\" x2=\"252\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"256\" y1=\"86\" x2=\"262\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"266\" y1=\"86\" x2=\"272\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"276\" y1=\"86\" x2=\"282\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"286\" y1=\"86\" x2=\"292\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><line x1=\"296\" y1=\"86\" x2=\"302\" y2=\"104\" stroke=\"var(--ink2)\" stroke-width=\"1.5\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"18\">5/16\" threaded rod, 3 ft<\/text>", "p6": "<polygon points=\"120,40 200,40 240,95 200,150 120,150 80,95\" fill=\"var(--ink2)\"/><circle cx=\"160\" cy=\"95\" r=\"26\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">5/16\" hex nut<\/text>", "p6l": "<circle cx=\"160\" cy=\"90\" r=\"56\" fill=\"none\" stroke=\"var(--ink2)\" stroke-width=\"20\"/><rect x=\"200\" y=\"78\" width=\"26\" height=\"12\" fill=\"var(--surf)\" transform=\"rotate(20 210 84)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">5/16\" lock washer<\/text>", "p7": "<circle cx=\"160\" cy=\"90\" r=\"64\" fill=\"var(--steel)\"/><circle cx=\"160\" cy=\"90\" r=\"12\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">¼ × 1 in fender washer<\/text>", "p11": "<rect x=\"70\" y=\"80\" width=\"30\" height=\"40\" rx=\"4\" fill=\"#C9A227\"/><rect x=\"100\" y=\"90\" width=\"150\" height=\"20\" fill=\"#C9A227\"/><line x1=\"106\" y1=\"90\" x2=\"111\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"115\" y1=\"90\" x2=\"120\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"124\" y1=\"90\" x2=\"129\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"133\" y1=\"90\" x2=\"138\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"142\" y1=\"90\" x2=\"147\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"151\" y1=\"90\" x2=\"156\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"160\" y1=\"90\" x2=\"165\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"169\" y1=\"90\" x2=\"174\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"178\" y1=\"90\" x2=\"183\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"187\" y1=\"90\" x2=\"192\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"196\" y1=\"90\" x2=\"201\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"205\" y1=\"90\" x2=\"210\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"214\" y1=\"90\" x2=\"219\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"223\" y1=\"90\" x2=\"228\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"232\" y1=\"90\" x2=\"237\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><line x1=\"241\" y1=\"90\" x2=\"246\" y2=\"110\" stroke=\"#8A6A10\" stroke-width=\"2\"/><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"16\">#8-32 × 1\" machine screw<\/text>", "p11n": "<polygon points=\"125,55 195,55 230,100 195,145 125,145 90,100\" fill=\"#C9A227\"/><circle cx=\"160\" cy=\"100\" r=\"20\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">#8-32 hex nut<\/text>", "p11w": "<path d=\"M80 60 q30 -20 50 30 h60 q20 -50 50 -30 q-10 60 -50 70 h-60 q-40 -10 -50 -70z\" fill=\"#C9A227\"/><circle cx=\"160\" cy=\"115\" r=\"12\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">#8-32 wing nut<\/text>", "p11f": "<circle cx=\"160\" cy=\"90\" r=\"56\" fill=\"#C9A227\"/><circle cx=\"160\" cy=\"90\" r=\"18\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">#8 flat washer<\/text>", "p1": "<polygon points=\"60,150 110,40 280,40 230,150\" fill=\"#7A5638\"/><text x=\"170\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">3/16\" hardboard, 2×4 ft<\/text>", "p4": "<polygon points=\"60,140 100,50 270,50 230,140\" fill=\"#D8B88A\"/><polygon points=\"60,140 230,140 230,152 60,152\" fill=\"#B8935F\"/><text x=\"165\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">plywood panel<\/text>", "p8": "<polygon points=\"30,110 250,60 290,70 70,120\" fill=\"#E3C79A\"/><polygon points=\"70,120 290,70 290,96 70,146\" fill=\"#C9A67A\"/><polygon points=\"30,110 70,120 70,146 30,136\" fill=\"#B8935F\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">2x4 lumber<\/text>", "p3": "<path d=\"M80 150 V100 L140 50 H220\" stroke=\"#EDEDED\" stroke-width=\"44\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M80 150 V100 L140 50 H220\" stroke=\"var(--outline)\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"6 6\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">1\" PVC 45° elbow<\/text>", "p2": "<rect x=\"30\" y=\"80\" width=\"260\" height=\"40\" rx=\"5\" fill=\"var(--surf2)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><ellipse cx=\"290\" cy=\"100\" rx=\"10\" ry=\"20\" fill=\"var(--surf)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"18\">¾\" PVC pipe, 24\"<\/text>", "p15w": "<path d=\"M60 90 H90 V110 H60z\" fill=\"var(--steel)\"/><path d=\"M90 95 H240 L270 100 L240 105 H90z\" fill=\"var(--steel)\"/><line x1=\"110\" y1=\"93\" x2=\"116\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"122\" y1=\"93\" x2=\"128\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"134\" y1=\"93\" x2=\"140\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"146\" y1=\"93\" x2=\"152\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"158\" y1=\"93\" x2=\"164\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"170\" y1=\"93\" x2=\"176\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"182\" y1=\"93\" x2=\"188\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"194\" y1=\"93\" x2=\"200\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"206\" y1=\"93\" x2=\"212\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"218\" y1=\"93\" x2=\"224\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><line x1=\"230\" y1=\"93\" x2=\"236\" y2=\"107\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">1¼\" wood screw<\/text>", "p9": "<rect x=\"70\" y=\"60\" width=\"60\" height=\"90\" rx=\"8\" fill=\"#2F6FB0\"/><rect x=\"150\" y=\"60\" width=\"60\" height=\"90\" rx=\"8\" fill=\"#C33\"/><path d=\"M100 60 v-20 M180 60 v-20\" stroke=\"var(--ink2)\" stroke-width=\"10\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">5-minute epoxy<\/text>", "p15": "<rect x=\"80\" y=\"40\" width=\"160\" height=\"120\" rx=\"4\" fill=\"#C8A86B\"/><circle cx=\"90\" cy=\"50\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"127\" cy=\"73\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"164\" cy=\"96\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"201\" cy=\"119\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"238\" cy=\"142\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"125\" cy=\"65\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"162\" cy=\"88\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"199\" cy=\"111\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"236\" cy=\"134\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"123\" cy=\"57\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"160\" cy=\"80\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"197\" cy=\"103\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"234\" cy=\"126\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"121\" cy=\"149\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"158\" cy=\"72\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"195\" cy=\"95\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"232\" cy=\"118\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"119\" cy=\"141\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"156\" cy=\"64\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"193\" cy=\"87\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"230\" cy=\"110\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"117\" cy=\"133\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"154\" cy=\"56\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"191\" cy=\"79\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"228\" cy=\"102\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"115\" cy=\"125\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"152\" cy=\"148\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"189\" cy=\"71\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"226\" cy=\"94\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"113\" cy=\"117\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"150\" cy=\"140\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"187\" cy=\"63\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"224\" cy=\"86\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"111\" cy=\"109\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"148\" cy=\"132\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"185\" cy=\"55\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"222\" cy=\"78\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"109\" cy=\"101\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"146\" cy=\"124\" r=\"2\" fill=\"#8A6A30\"/><circle cx=\"183\" cy=\"147\" r=\"2\" fill=\"#8A6A30\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">220-grit sandpaper<\/text>", "t-ems": "<rect x=\"80\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(-10 89 100)\"/><rect x=\"110\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(-5 119 100)\"/><rect x=\"140\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(0 149 100)\"/><rect x=\"170\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(5 179 100)\"/><rect x=\"200\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(10 209 100)\"/><rect x=\"230\" y=\"40\" width=\"18\" height=\"120\" rx=\"9\" fill=\"#E3C79A\" transform=\"rotate(15 239 100)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">mixing sticks<\/text>", "t-gl": "<path d=\"M110 160 V90 q0 -20 10 -20 V40 q0 -10 10 -10 q10 0 10 10 V70 V30 q0 -10 10 -10 q10 0 10 10 V70 V36 q0 -10 10 -10 q10 0 10 10 V80 V60 q0 -10 10 -10 q10 0 10 10 V110 q0 40 -30 50z\" fill=\"#4A7BD4\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">nitrile gloves<\/text>", "p20": "<rect x=\"117\" y=\"30\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"127\" y=\"40\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"160\" y=\"61\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">0.00<\/text><circle cx=\"160\" cy=\"100\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">digital multimeter<\/text>", "t-bulb": "<circle cx=\"160\" cy=\"80\" r=\"44\" fill=\"#F6D365\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"140\" y=\"120\" width=\"40\" height=\"30\" rx=\"4\" fill=\"var(--steel)\"/><path d=\"M140 150 v24 M180 150 v24\" stroke=\"#D33\" stroke-width=\"3\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">12 V bulb<\/text>", "p15n": "<path d=\"M40 100 H120\" stroke=\"#2E8B57\" stroke-width=\"18\"/><rect x=\"120\" y=\"80\" width=\"90\" height=\"40\" rx=\"8\" fill=\"#333\"/><path d=\"M210 90 L250 84 V116 L210 110z\" fill=\"var(--steel)\"/><path d=\"M254 100L300 100\" stroke=\"var(--water)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M300 100L291.0 104.3L291.0 95.7z\" fill=\"var(--water)\"/><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"16\">hose nozzle<\/text>", "t-jig": "<path d=\"M80 60 H220 q20 0 20 20 v30 H80z\" fill=\"#E8A33D\"/><rect x=\"120\" y=\"110\" width=\"80\" height=\"16\" fill=\"var(--ink2)\"/><rect x=\"155\" y=\"126\" width=\"8\" height=\"40\" fill=\"var(--steel)\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"16\">jigsaw<\/text>", "t-hack": "<path d=\"M60 70 V130 M60 70 H250 V130\" stroke=\"#3A6EA5\" stroke-width=\"10\" fill=\"none\"/><line x1=\"60\" y1=\"128\" x2=\"250\" y2=\"128\" stroke=\"var(--steel)\" stroke-width=\"4\"/><rect x=\"20\" y=\"70\" width=\"40\" height=\"70\" rx=\"12\" fill=\"#222\"/><text x=\"160\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">hacksaw<\/text>", "t-side": "<path d=\"M120 40 L170 110 M200 40 L150 110\" stroke=\"var(--steel)\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M150 110 L110 180 M170 110 L210 180\" stroke=\"#C33\" stroke-width=\"18\" stroke-linecap=\"round\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">side cutters<\/text>", "t-uk": "<path d=\"M40 110 L200 90 L240 110 L200 130 Z\" fill=\"#E8A33D\"/><path d=\"M240 110 L290 100 L260 125z\" fill=\"var(--steel)\"/><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"16\">utility knife<\/text>", "t-drill": "<path d=\"M70 60 H210 q20 0 20 20 v20 q0 20 -20 20 H160 l-10 60 H110 l10 -60 H70z\" fill=\"#E8A33D\"/><rect x=\"230\" y=\"78\" width=\"30\" height=\"24\" fill=\"#222\"/><rect x=\"260\" y=\"86\" width=\"40\" height=\"8\" fill=\"var(--steel)\"/><text x=\"80\" y=\"196\" text-anchor=\"start\" font-size=\"15\">cordless drill<\/text>", "t-b78": "<path d=\"M40 96 H180 v-26 h50 l20 30 l-20 30 h-50 v-26 H40z\" fill=\"var(--steel)\"/><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\">7/8\" spade bit<\/text>", "t-b38": "<path d=\"M60 92 H200 L230 100 L200 108 H60z\" fill=\"var(--steel)\"/><path d=\"M90 92 l12 16 M120 92 l12 16 M150 92 l12 16 M180 92 l12 16\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">3/8\" bit<\/text>", "t-b516": "<path d=\"M60 92 H200 L230 100 L200 108 H60z\" fill=\"var(--steel)\"/><path d=\"M90 92 l12 16 M120 92 l12 16 M150 92 l12 16 M180 92 l12 16\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">5/16\" bit<\/text>", "t-b316": "<path d=\"M60 92 H200 L230 100 L200 108 H60z\" fill=\"var(--steel)\"/><path d=\"M90 92 l12 16 M120 92 l12 16 M150 92 l12 16 M180 92 l12 16\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">3/16\" bit<\/text>", "t-b18": "<path d=\"M60 92 H200 L230 100 L200 108 H60z\" fill=\"var(--steel)\"/><path d=\"M90 92 l12 16 M120 92 l12 16 M150 92 l12 16 M180 92 l12 16\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">⅛\" bit<\/text>", "t-iron": "<rect x=\"30\" y=\"86\" width=\"120\" height=\"28\" rx=\"14\" fill=\"#2F6FB0\"/><rect x=\"150\" y=\"92\" width=\"80\" height=\"16\" fill=\"var(--steel)\"/><path d=\"M230 92 L290 100 L230 108z\" fill=\"var(--ink2)\"/><path d=\"M30 100 q-20 40 20 70\" stroke=\"#222\" stroke-width=\"5\" fill=\"none\"/><text x=\"170\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">soldering iron<\/text>", "t-strip": "<path d=\"M120 40 L165 100 M200 40 L155 100\" stroke=\"var(--steel)\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M155 100 L110 180 M165 100 L210 180\" stroke=\"#E8A33D\" stroke-width=\"18\" stroke-linecap=\"round\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">wire strippers<\/text>", "t-hs": "<rect x=\"60\" y=\"50\" width=\"200\" height=\"14\" rx=\"7\" fill=\"#222\"/><rect x=\"60\" y=\"72\" width=\"200\" height=\"14\" rx=\"7\" fill=\"#D33\"/><rect x=\"60\" y=\"94\" width=\"200\" height=\"14\" rx=\"7\" fill=\"#2F6FB0\"/><rect x=\"60\" y=\"116\" width=\"200\" height=\"14\" rx=\"7\" fill=\"#2E8B57\"/><rect x=\"60\" y=\"138\" width=\"200\" height=\"14\" rx=\"7\" fill=\"#E8A33D\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">heat-shrink tubing<\/text>", "t-et": "<circle cx=\"160\" cy=\"95\" r=\"58\" fill=\"#222\"/><circle cx=\"160\" cy=\"95\" r=\"22\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">electrical tape<\/text>", "t-tape": "<rect x=\"90\" y=\"40\" width=\"120\" height=\"110\" rx=\"20\" fill=\"#F2C230\" stroke=\"#222\" stroke-width=\"2\"/><circle cx=\"150\" cy=\"95\" r=\"30\" fill=\"#222\"/><path d=\"M210 130 H290 v12 H210z\" fill=\"#F2C230\" stroke=\"#222\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">tape measure<\/text>", "t-sq": "<path d=\"M60 40 L60 160 L260 160 Z\" fill=\"none\" stroke=\"var(--steel)\" stroke-width=\"18\" stroke-linejoin=\"round\"/><text x=\"200\" y=\"70\" text-anchor=\"middle\" font-size=\"18\">square<\/text>", "t-pro": "<path d=\"M50 150 A110 110 0 0 1 270 150 Z\" fill=\"none\" stroke=\"#2F6FB0\" stroke-width=\"4\"/><line x1=\"160\" y1=\"150\" x2=\"260\" y2=\"150\" stroke=\"var(--ink2)\" stroke-width=\"1\" /><line x1=\"160\" y1=\"150\" x2=\"231\" y2=\"79\" stroke=\"var(--ink2)\" stroke-width=\"1\" /><line x1=\"160\" y1=\"150\" x2=\"160\" y2=\"50\" stroke=\"var(--ink2)\" stroke-width=\"1\" /><line x1=\"160\" y1=\"150\" x2=\"89\" y2=\"79\" stroke=\"var(--ink2)\" stroke-width=\"1\" /><line x1=\"160\" y1=\"150\" x2=\"60\" y2=\"150\" stroke=\"var(--ink2)\" stroke-width=\"1\" /><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">protractor · 45° marks<\/text>", "t-comp": "<path d=\"M160 40 L110 160 M160 40 L210 160\" stroke=\"var(--steel)\" stroke-width=\"8\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"40\" r=\"10\" fill=\"var(--ink2)\"/><path d=\"M210 160 l-4 -20\" stroke=\"var(--ink)\" stroke-width=\"4\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"16\">compass<\/text>", "t-mark": "<rect x=\"50\" y=\"86\" width=\"190\" height=\"28\" rx=\"14\" fill=\"#222\"/><path d=\"M240 90 L280 100 L240 110z\" fill=\"#444\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">fine-point marker<\/text>", "t-mt": "<circle cx=\"160\" cy=\"95\" r=\"58\" fill=\"#EAD9A5\"/><circle cx=\"160\" cy=\"95\" r=\"22\" fill=\"var(--surf)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">masking tape<\/text>", "t-wr": "<rect x=\"80\" y=\"90\" width=\"160\" height=\"20\" rx=\"10\" fill=\"var(--steel)\"/><path d=\"M60 70 a30 30 0 1 0 0 60 l14 -18 h-14 v-24 h14z\" fill=\"var(--steel)\"/><circle cx=\"250\" cy=\"100\" r=\"26\" fill=\"none\" stroke=\"var(--steel)\" stroke-width=\"12\"/><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"16\">½\" wrench (×2)<\/text>", "t-sd": "<rect x=\"40\" y=\"82\" width=\"100\" height=\"36\" rx=\"16\" fill=\"#C33\"/><rect x=\"140\" y=\"94\" width=\"120\" height=\"12\" fill=\"var(--steel)\"/><path d=\"M260 94 L285 100 L260 106z\" fill=\"var(--steel)\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">screwdrivers<\/text>", "t-cl": "<path d=\"M80 60 L200 120 M80 140 L200 80\" stroke=\"#E8A33D\" stroke-width=\"18\" stroke-linecap=\"round\"/><circle cx=\"140\" cy=\"100\" r=\"12\" fill=\"var(--steel)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">spring clamp<\/text>", "t-sg": "<path d=\"M50 80 h100 q0 50 -50 50 q-50 0 -50 -50z M170 80 h100 q0 50 -50 50 q-50 0 -50 -50z\" fill=\"#9FD3F0\" opacity=\".8\" stroke=\"var(--ink2)\" stroke-width=\"3\"/><path d=\"M150 84 h20\" stroke=\"var(--ink2)\" stroke-width=\"4\"/><text x=\"160\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">safety glasses<\/text>", "t-tin": "<ellipse cx=\"160\" cy=\"70\" rx=\"90\" ry=\"22\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><path d=\"M70 70 v60 a90 22 0 0 0 180 0 v-60\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">steel tin with lid<\/text>", "t-pg": "<circle cx=\"160\" cy=\"80\" r=\"56\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"4\"/><path d=\"M160 80 L195 55\" stroke=\"#D33\" stroke-width=\"4\"/><rect x=\"148\" y=\"136\" width=\"24\" height=\"30\" fill=\"#C9A227\"/><text x=\"160\" y=\"92\" text-anchor=\"middle\" font-size=\"14\">psi<\/text><text x=\"160\" y=\"192\" text-anchor=\"middle\" font-size=\"15\">pressure gauge, hose thread<\/text>", "t-bk": "<path d=\"M100 50 h120 l-14 120 h-92z\" fill=\"#E8A33D\"/><path d=\"M100 50 q60 -40 120 0\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><text x=\"160\" y=\"120\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\">5 gal<\/text>", "t-sw": "<circle cx=\"160\" cy=\"100\" r=\"60\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"5\"/><rect x=\"150\" y=\"26\" width=\"20\" height=\"16\" fill=\"var(--ink)\"/><path d=\"M160 100 V60\" stroke=\"#D33\" stroke-width=\"4\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"16\">stopwatch<\/text>", "c1": "<rect x=\"20\" y=\"85\" width=\"280\" height=\"30\" rx=\"5\" fill=\"var(--surf2)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><rect x=\"120\" y=\"83\" width=\"10\" height=\"34\" rx=\"1\" fill=\"var(--ink2)\"/><rect x=\"190\" y=\"83\" width=\"10\" height=\"34\" rx=\"1\" fill=\"var(--ink2)\"/><path d=\"M125 60 H195 M125 52 v16 M195 52 v16\" stroke=\"var(--ink)\" stroke-width=\"2\"/><text x=\"160\" y=\"46\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\">½\"<\/text><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">tape bands on ¾\" PVC<\/text>", "c2": "<rect x=\"20\" y=\"85\" width=\"280\" height=\"30\" rx=\"5\" fill=\"var(--surf2)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><line x1=\"134\" x2=\"134\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"142\" x2=\"142\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"150\" x2=\"150\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"158\" x2=\"158\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"166\" x2=\"166\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"174\" x2=\"174\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"182\" x2=\"182\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"190\" x2=\"190\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><path d=\"M134 74 C120 40 90 34 60 34\" stroke=\"var(--copper)\" stroke-width=\"3\" fill=\"none\"/><rect x=\"36\" y=\"22\" width=\"30\" height=\"24\" rx=\"3\" fill=\"#EAD9A5\" stroke=\"var(--ink2)\" stroke-width=\"2\"/><text x=\"51\" y=\"40\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">S<\/text><path d=\"M150 160L200 160\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M200 160L191.0 164.3L191.0 155.7z\" fill=\"var(--ink2)\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"16\">200 turns, one direction<\/text>", "c3": "<rect x=\"20\" y=\"85\" width=\"200\" height=\"30\" rx=\"5\" fill=\"var(--surf2)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><line x1=\"230\" x2=\"230\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"238\" x2=\"238\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"246\" x2=\"246\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"254\" x2=\"254\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"262\" x2=\"262\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"270\" x2=\"270\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><line x1=\"278\" x2=\"278\" y1=\"74\" y2=\"126\" stroke=\"var(--copper)\" stroke-width=\"5\"/><rect x=\"250\" y=\"70\" width=\"8\" height=\"60\" rx=\"2\" fill=\"#EDEDED\" stroke=\"var(--outline)\" stroke-width=\"2\"/><path d=\"M220 150L290 150\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M290 150L281.0 154.3L281.0 145.7z\" fill=\"var(--ink2)\"/><path d=\"M282 126 q20 30 20 50\" stroke=\"var(--copper)\" stroke-width=\"3\" fill=\"none\"/><text x=\"300\" y=\"192\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">E<\/text><text x=\"110\" y=\"40\" text-anchor=\"middle\" font-size=\"16\">tie it, slide it off<\/text>", "c4": "<circle cx=\"60\" cy=\"70\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"126\" cy=\"70\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"192\" cy=\"70\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"258\" cy=\"70\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"60\" cy=\"140\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"126\" cy=\"140\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"192\" cy=\"140\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><circle cx=\"258\" cy=\"140\" r=\"22\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"10\"/><text x=\"160\" y=\"192\" text-anchor=\"middle\" font-size=\"16\">8 identical coils<\/text>", "c5": "<path d=\"M20 100 H200\" stroke=\"var(--copper)\" stroke-width=\"8\"/><path d=\"M200 100 H260\" stroke=\"#F0B27A\" stroke-width=\"8\"/><rect x=\"210\" y=\"60\" width=\"70\" height=\"30\" rx=\"3\" fill=\"#C8A86B\"/><path d=\"M245 52L265 52\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M265 52L256.0 56.3L256.0 47.7z\" fill=\"var(--ink2)\"/><text x=\"160\" y=\"150\" text-anchor=\"middle\" font-size=\"16\">sand ½\" to bright copper<\/text>", "c6": "<circle cx=\"90\" cy=\"100\" r=\"40\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"14\"/><rect x=\"200\" y=\"40\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"210\" y=\"50\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">1.0 Ω<\/text><circle cx=\"243\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><path d=\"M126 84 C160 70 190 100 220 120 M126 116 C160 140 200 140 250 144\" stroke=\"#D33\" stroke-width=\"3\" fill=\"none\"/><text x=\"90\" y=\"180\" text-anchor=\"middle\" font-size=\"16\">one coil<\/text>", "s1": "<circle cx=\"202.0\" cy=\"100.0\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"183.8\" cy=\"143.8\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"140.0\" cy=\"162.0\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"96.2\" cy=\"143.8\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"78.0\" cy=\"100.0\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"96.2\" cy=\"56.2\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"140.0\" cy=\"38.0\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><circle cx=\"183.8\" cy=\"56.2\" r=\"15\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"7\"/><path d=\"M46 186 H234 M46 178 v16 M234 178 v16\" stroke=\"var(--ink)\" stroke-width=\"2\"/><text x=\"140\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" class=\"q\">coil circle<\/text><text x=\"280\" y=\"100\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\">+2\"<\/text>", "s2": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"230\" cy=\"100\" r=\"70\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"2\" stroke-dasharray=\"6 6\"/><text x=\"100\" y=\"105\" text-anchor=\"middle\" font-size=\"16\">stator<\/text><text x=\"230\" y=\"105\" text-anchor=\"middle\" font-size=\"16\">rotor<\/text>", "s3": "<circle cx=\"160\" cy=\"100\" r=\"85\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"160\" cy=\"100\" r=\"60\" fill=\"none\" stroke=\"var(--outline)\" stroke-dasharray=\"5 5\"/><path d=\"M214.0 100.0H226.0M220.0 94.0V106.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M196.4 142.4H208.4M202.4 136.4V148.4\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M154.0 160.0H166.0M160.0 154.0V166.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M111.6 142.4H123.6M117.6 136.4V148.4\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M94.0 100.0H106.0M100.0 94.0V106.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M111.6 57.6H123.6M117.6 51.6V63.6\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M154.0 40.0H166.0M160.0 34.0V46.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M196.4 57.6H208.4M202.4 51.6V63.6\" stroke=\"var(--ink)\" stroke-width=\"2\"/><circle cx=\"160\" cy=\"100\" r=\"9\" fill=\"var(--surf)\" stroke=\"var(--ink)\"/><text x=\"160\" y=\"132\" text-anchor=\"middle\" font-size=\"14\">⅜\" hole<\/text>", "s4": "<rect x=\"30\" y=\"40\" width=\"260\" height=\"120\" rx=\"8\" fill=\"var(--board)\"/><circle cx=\"160\" cy=\"100\" r=\"42\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"16\"/><circle cx=\"100\" cy=\"100\" r=\"5\" fill=\"#222\"/><circle cx=\"220\" cy=\"100\" r=\"5\" fill=\"#222\"/><path d=\"M100 100 Q160 60 220 100\" stroke=\"#EDEDED\" stroke-width=\"6\" fill=\"none\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\">zip-tie each coil down, same side up<\/text>", "s5": "<circle cx=\"160\" cy=\"100\" r=\"85\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"218.0\" cy=\"100.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M218.0 100.0 l8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"201.0\" cy=\"141.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M201.0 141.0 l8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"160.0\" cy=\"158.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M160.0 158.0 l-8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"119.0\" cy=\"141.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M119.0 141.0 l-8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"102.0\" cy=\"100.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M102.0 100.0 l-8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"119.0\" cy=\"59.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M119.0 59.0 l-8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"160.0\" cy=\"42.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M160.0 42.0 l-8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><circle cx=\"201.0\" cy=\"59.0\" r=\"14\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M201.0 59.0 l8 -14\" stroke=\"var(--copper)\" stroke-width=\"2\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">leads loose for now<\/text>", "w1": "<path d=\"M20 90 H130 M20 110 H130\" stroke=\"var(--copper)\" stroke-width=\"5\"/><path d=\"M130 90 q20 10 40 0 q20 -10 40 0 M130 110 q20 -10 40 0 q20 10 40 0\" stroke=\"#F0B27A\" stroke-width=\"5\" fill=\"none\"/><path d=\"M200 30 L170 92\" stroke=\"var(--ink2)\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"170\" y=\"95\" width=\"60\" height=\"20\" rx=\"6\" fill=\"#BFC4CC\"/><text x=\"160\" y=\"160\" text-anchor=\"middle\" font-size=\"16\">twist, solder, insulate<\/text>", "w2": "<rect x=\"30\" y=\"60\" width=\"260\" height=\"60\" rx=\"6\" fill=\"var(--board)\"/><rect x=\"150\" y=\"30\" width=\"20\" height=\"120\" fill=\"#C9A227\"/><rect x=\"130\" y=\"48\" width=\"60\" height=\"10\" rx=\"4\" fill=\"#C9A227\"/><rect x=\"130\" y=\"40\" width=\"60\" height=\"8\" rx=\"4\" fill=\"var(--ink2)\"/><rect x=\"130\" y=\"122\" width=\"60\" height=\"10\" rx=\"4\" fill=\"#C9A227\"/><rect x=\"130\" y=\"132\" width=\"60\" height=\"8\" rx=\"4\" fill=\"var(--ink2)\"/><text x=\"240\" y=\"50\" text-anchor=\"middle\" font-size=\"14\">wire + nut<\/text><text x=\"240\" y=\"170\" text-anchor=\"middle\" font-size=\"14\">coil lead + nut<\/text>", "w3": "<circle cx=\"90\" cy=\"100\" r=\"70\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"60\" cy=\"50\" r=\"7\" fill=\"#C9A227\"/><circle cx=\"120\" cy=\"50\" r=\"7\" fill=\"#C9A227\"/><rect x=\"200\" y=\"40\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"210\" y=\"50\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">9 Ω<\/text><circle cx=\"243\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><path d=\"M60 50 C80 10 200 20 220 120 M120 50 C150 30 240 40 260 144\" stroke=\"#D33\" stroke-width=\"3\" fill=\"none\"/><text x=\"90\" y=\"186\" text-anchor=\"middle\" font-size=\"15\">8 coils ≈ 8–10 Ω<\/text>", "w4": "<circle cx=\"90\" cy=\"110\" r=\"40\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"14\"/><circle cx=\"90\" cy=\"40\" r=\"18\" fill=\"#0057D1\"/><text x=\"90\" y=\"46\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><path d=\"M40 40L140 40\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M140 40L131.0 44.3L131.0 35.7z\" fill=\"var(--ink2)\"/><rect x=\"200\" y=\"40\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"210\" y=\"50\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">+mV<\/text><circle cx=\"243\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><text x=\"90\" y=\"186\" text-anchor=\"middle\" font-size=\"15\">wave a magnet past<\/text>", "w5": "<circle cx=\"160\" cy=\"110\" r=\"80\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"212.0\" cy=\"110.0\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"196.8\" cy=\"146.8\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"160.0\" cy=\"162.0\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"123.2\" cy=\"146.8\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"108.0\" cy=\"110.0\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"123.2\" cy=\"73.2\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"160.0\" cy=\"58.0\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><circle cx=\"196.8\" cy=\"73.2\" r=\"13\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"6\"/><path d=\"M250 20 L200 70\" stroke=\"#E8A33D\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"186\" y=\"66\" width=\"22\" height=\"16\" fill=\"#555\" transform=\"rotate(-45 197 74)\"/><text x=\"80\" y=\"30\" text-anchor=\"middle\" font-size=\"15\">thin epoxy coat<\/text>", "r1": "<ellipse cx=\"110\" cy=\"150\" rx=\"56\" ry=\"16\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"110\" cy=\"134\" rx=\"56\" ry=\"16\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"110\" cy=\"118\" rx=\"56\" ry=\"16\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"110\" cy=\"102\" rx=\"56\" ry=\"16\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><ellipse cx=\"110\" cy=\"86\" rx=\"56\" ry=\"16\" fill=\"var(--steel)\" stroke=\"var(--outline)\"/><rect x=\"98\" y=\"74\" width=\"24\" height=\"12\" rx=\"2\" fill=\"#EAD9A5\"/><text x=\"230\" y=\"90\" text-anchor=\"middle\" font-size=\"16\">tape = same pole<\/text><text x=\"230\" y=\"112\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">on every top face<\/text>", "r2": "<circle cx=\"160\" cy=\"100\" r=\"85\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"160\" cy=\"100\" r=\"60\" fill=\"none\" stroke=\"var(--outline)\" stroke-dasharray=\"5 5\"/><path d=\"M214.0 100.0H226.0M220.0 94.0V106.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M196.4 142.4H208.4M202.4 136.4V148.4\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M154.0 160.0H166.0M160.0 154.0V166.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M111.6 142.4H123.6M117.6 136.4V148.4\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M94.0 100.0H106.0M100.0 94.0V106.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M111.6 57.6H123.6M117.6 51.6V63.6\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M154.0 40.0H166.0M160.0 34.0V46.0\" stroke=\"var(--ink)\" stroke-width=\"2\"/><path d=\"M196.4 57.6H208.4M202.4 51.6V63.6\" stroke=\"var(--ink)\" stroke-width=\"2\"/><circle cx=\"160\" cy=\"100\" r=\"6\" fill=\"var(--surf)\" stroke=\"var(--ink)\"/><text x=\"160\" y=\"128\" text-anchor=\"middle\" font-size=\"14\">snug 5/16\"<\/text>", "r3": "<rect x=\"40\" y=\"40\" width=\"240\" height=\"120\" rx=\"8\" fill=\"var(--board)\"/><circle cx=\"160\" cy=\"100\" r=\"40\" fill=\"var(--steel)\"/><circle cx=\"160\" cy=\"100\" r=\"7\" fill=\"var(--surf)\"/><circle cx=\"160\" cy=\"100\" r=\"30\" fill=\"none\" stroke=\"#E8C547\" stroke-width=\"3\" stroke-dasharray=\"3 5\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"15\">epoxy a steel washer on each mark<\/text>", "r4": "<circle cx=\"160\" cy=\"100\" r=\"85\" fill=\"var(--board)\" opacity=\".6\"/><circle cx=\"218.0\" cy=\"100.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"218.0\" cy=\"100.0\" r=\"13\" fill=\"#0057D1\"/><text x=\"218.0\" y=\"106.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><circle cx=\"201.0\" cy=\"141.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"201.0\" cy=\"141.0\" r=\"13\" fill=\"var(--copper)\"/><text x=\"201.0\" y=\"147.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">S<\/text><circle cx=\"160.0\" cy=\"158.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"160.0\" cy=\"158.0\" r=\"13\" fill=\"#0057D1\"/><text x=\"160.0\" y=\"164.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><circle cx=\"119.0\" cy=\"141.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"119.0\" cy=\"141.0\" r=\"13\" fill=\"var(--copper)\"/><text x=\"119.0\" y=\"147.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">S<\/text><circle cx=\"102.0\" cy=\"100.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"102.0\" cy=\"100.0\" r=\"13\" fill=\"#0057D1\"/><text x=\"102.0\" y=\"106.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><circle cx=\"119.0\" cy=\"59.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"119.0\" cy=\"59.0\" r=\"13\" fill=\"var(--copper)\"/><text x=\"119.0\" y=\"65.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">S<\/text><circle cx=\"160.0\" cy=\"42.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"160.0\" cy=\"42.0\" r=\"13\" fill=\"#0057D1\"/><text x=\"160.0\" y=\"48.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><circle cx=\"201.0\" cy=\"59.0\" r=\"18\" fill=\"var(--steel)\"/><circle cx=\"201.0\" cy=\"59.0\" r=\"13\" fill=\"var(--copper)\"/><text x=\"201.0\" y=\"65.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">S<\/text>", "r5": "<circle cx=\"70\" cy=\"100\" r=\"26\" fill=\"#0057D1\"/><text x=\"70\" y=\"106\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><circle cx=\"160\" cy=\"100\" r=\"26\" fill=\"var(--copper)\"/><text x=\"160\" y=\"106\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">S<\/text><circle cx=\"250\" cy=\"100\" r=\"26\" fill=\"#0057D1\"/><text x=\"250\" y=\"106\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\" style=\"fill:#fff\">N<\/text><path d=\"M100 70L130 70\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M130 70L121.0 74.3L121.0 65.7z\" fill=\"var(--pri)\"/><path d=\"M130 70L100 70\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M100 70L109.0 65.7L109.0 74.3z\" fill=\"var(--pri)\"/><text x=\"115\" y=\"52\" text-anchor=\"middle\" font-size=\"14\">pull<\/text><path d=\"M190 70L220 70\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M220 70L211.0 74.3L211.0 65.7z\" fill=\"var(--pri)\"/><path d=\"M220 70L190 70\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M190 70L199.0 65.7L199.0 74.3z\" fill=\"var(--pri)\"/><text x=\"205\" y=\"52\" text-anchor=\"middle\" font-size=\"14\">pull<\/text><text x=\"160\" y=\"170\" text-anchor=\"middle\" font-size=\"16\">neighbors attract<\/text>", "f1": "<rect x=\"20\" y=\"150\" width=\"280\" height=\"22\" rx=\"3\" fill=\"var(--board)\"/><rect x=\"80\" y=\"60\" width=\"22\" height=\"90\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"218\" y=\"60\" width=\"22\" height=\"90\" rx=\"4\" fill=\"var(--board)\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">24\" base<\/text><text x=\"60\" y=\"110\" text-anchor=\"middle\" font-size=\"15\">10\"<\/text><path d=\"M91 40 H229 M91 32 v16 M229 32 v16\" stroke=\"var(--ink)\" stroke-width=\"2\"/><text x=\"160\" y=\"26\" text-anchor=\"middle\" font-size=\"14\">about 12\" apart<\/text>", "f2": "<rect x=\"110\" y=\"20\" width=\"100\" height=\"160\" rx=\"4\" fill=\"var(--board)\"/><circle cx=\"160\" cy=\"90\" r=\"34\" fill=\"var(--surf)\"/><circle cx=\"160\" cy=\"90\" r=\"30\" fill=\"var(--steel)\"/><circle cx=\"160\" cy=\"90\" r=\"18\" fill=\"#222\"/><circle cx=\"160\" cy=\"90\" r=\"9\" fill=\"var(--surf)\"/><text x=\"260\" y=\"96\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\">7/8\"<\/text>", "f3": "<rect x=\"70\" y=\"40\" width=\"22\" height=\"130\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"228\" y=\"40\" width=\"22\" height=\"130\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"70\" y=\"88\" width=\"22\" height=\"24\" rx=\"3\" fill=\"var(--ink2)\"/><rect x=\"228\" y=\"88\" width=\"22\" height=\"24\" rx=\"3\" fill=\"var(--ink2)\"/><line x1=\"20\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><path d=\"M290 70 a26 26 0 1 1 -10 -20\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"15\">spins freely and coasts<\/text>", "f4": "<rect x=\"40\" y=\"20\" width=\"22\" height=\"160\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"62\" y=\"70\" width=\"14\" height=\"60\" rx=\"4\" fill=\"var(--ink2)\"/><rect x=\"76\" y=\"30\" width=\"14\" height=\"140\" rx=\"4\" fill=\"var(--board)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><rect x=\"90\" y=\"44\" width=\"10\" height=\"26\" fill=\"var(--copper)\"/><rect x=\"90\" y=\"130\" width=\"10\" height=\"26\" fill=\"var(--copper)\"/><line x1=\"20\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><text x=\"200\" y=\"50\" text-anchor=\"start\" font-size=\"15\">spacers,<\/text><text x=\"200\" y=\"70\" text-anchor=\"start\" font-size=\"15\">coils face in<\/text><text x=\"200\" y=\"150\" text-anchor=\"start\" font-size=\"14\" class=\"q\">rod never<\/text><text x=\"200\" y=\"168\" text-anchor=\"start\" font-size=\"14\" class=\"q\">touches<\/text>", "f5": "<line x1=\"20\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><rect x=\"150\" y=\"30\" width=\"14\" height=\"140\" rx=\"4\" fill=\"var(--board)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><rect x=\"140\" y=\"44\" width=\"10\" height=\"26\" fill=\"#0057D1\"/><rect x=\"140\" y=\"130\" width=\"10\" height=\"26\" fill=\"#0057D1\"/><polygon points=\"115,84 133,84 138,100 133,116 115,116 110,100\" fill=\"var(--ink2)\"/><polygon points=\"175,84 193,84 198,100 193,116 175,116 170,100\" fill=\"var(--ink2)\"/><text x=\"160\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">nut + lock washer each side<\/text>", "f6": "<rect x=\"90\" y=\"30\" width=\"14\" height=\"140\" rx=\"4\" fill=\"var(--board)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><rect x=\"104\" y=\"60\" width=\"10\" height=\"30\" fill=\"var(--copper)\"/><rect x=\"150\" y=\"30\" width=\"14\" height=\"140\" rx=\"4\" fill=\"var(--board)\" stroke=\"var(--outline)\" stroke-width=\"2\"/><rect x=\"140\" y=\"60\" width=\"10\" height=\"30\" fill=\"#0057D1\"/><rect x=\"118\" y=\"100\" width=\"18\" height=\"70\" rx=\"2\" fill=\"#4A7BD4\"/><path d=\"M114 20 H140 M114 12 v16 M140 12 v16\" stroke=\"var(--ink)\" stroke-width=\"2\"/><text x=\"230\" y=\"60\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">1–3 mm<\/text><text x=\"230\" y=\"90\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">2 credit cards<\/text><text x=\"230\" y=\"108\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">≈ 1.5 mm<\/text>", "h1": "<circle cx=\"140\" cy=\"100\" r=\"80\" fill=\"#D8B88A\"/><path d=\"M60 100 a80 80 0 0 1 80 -80 v80z\" fill=\"#B88A50\" opacity=\".6\"/><path d=\"M290 20 L230 80\" stroke=\"#E8A33D\" stroke-width=\"10\" stroke-linecap=\"round\"/><rect x=\"216\" y=\"76\" width=\"22\" height=\"16\" fill=\"#555\" transform=\"rotate(-45 227 84)\"/><text x=\"140\" y=\"196\" text-anchor=\"middle\" font-size=\"15\">seal the plywood disc<\/text>", "h2": "<path d=\"M50 160 V110 L100 60 H170\" stroke=\"#EDEDED\" stroke-width=\"40\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M50 160 V110 L100 60 H170\" stroke=\"#D33\" stroke-width=\"2\" stroke-dasharray=\"6 5\" fill=\"none\"/><path d=\"M190 100L220 100\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M220 100L211.0 104.3L211.0 95.7z\" fill=\"var(--ink2)\"/><path d=\"M240 150 V115 L270 85 H300\" stroke=\"#EDEDED\" stroke-width=\"20\" fill=\"none\"/><path d=\"M250 165 V130 L280 100 H310\" stroke=\"#EDEDED\" stroke-width=\"20\" fill=\"none\"/><text x=\"110\" y=\"190\" text-anchor=\"middle\" font-size=\"15\">cut lengthwise<\/text><text x=\"275\" y=\"190\" text-anchor=\"middle\" font-size=\"15\">2 cups<\/text>", "h3": "<circle cx=\"160\" cy=\"100\" r=\"66\" fill=\"#D8B88A\"/><path d=\"M234.0 100.0 a14 14 0 0 1 0 28\" transform=\"rotate(0 234.0 100.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M212.3 152.3 a14 14 0 0 1 0 28\" transform=\"rotate(45 212.3 152.3)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M160.0 174.0 a14 14 0 0 1 0 28\" transform=\"rotate(90 160.0 174.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M107.7 152.3 a14 14 0 0 1 0 28\" transform=\"rotate(135 107.7 152.3)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M86.0 100.0 a14 14 0 0 1 0 28\" transform=\"rotate(180 86.0 100.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M107.7 47.7 a14 14 0 0 1 0 28\" transform=\"rotate(225 107.7 47.7)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M160.0 26.0 a14 14 0 0 1 0 28\" transform=\"rotate(270 160.0 26.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M212.3 47.7 a14 14 0 0 1 0 28\" transform=\"rotate(315 212.3 47.7)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"100\" r=\"7\" fill=\"var(--steel)\"/><text x=\"290\" y=\"30\" text-anchor=\"end\" font-size=\"14\">all one way<\/text>", "h4": "<line x1=\"20\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><circle cx=\"200\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"var(--water)\" stroke-width=\"10\"/><rect x=\"194\" y=\"30\" width=\"12\" height=\"140\" rx=\"4\" fill=\"#D8B88A\"/><polygon points=\"169,84 187,84 192,100 187,116 169,116 164,100\" fill=\"var(--ink2)\"/><polygon points=\"213,84 231,84 236,100 231,116 213,116 208,100\" fill=\"var(--ink2)\"/><text x=\"80\" y=\"60\" text-anchor=\"middle\" font-size=\"15\">nuts both sides<\/text>", "h5": "<rect x=\"40\" y=\"40\" width=\"40\" height=\"120\" rx=\"6\" fill=\"var(--copper)\"/><line x1=\"40\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><rect x=\"150\" y=\"20\" width=\"12\" height=\"160\" rx=\"4\" fill=\"#7A5638\"/><circle cx=\"240\" cy=\"100\" r=\"50\" fill=\"none\" stroke=\"var(--water)\" stroke-width=\"8\"/><circle cx=\"200\" cy=\"40\" r=\"3\" fill=\"var(--water)\"/><circle cx=\"209\" cy=\"53\" r=\"3\" fill=\"var(--water)\"/><circle cx=\"218\" cy=\"66\" r=\"3\" fill=\"var(--water)\"/><circle cx=\"227\" cy=\"49\" r=\"3\" fill=\"var(--water)\"/><circle cx=\"236\" cy=\"62\" r=\"3\" fill=\"var(--water)\"/><circle cx=\"245\" cy=\"45\" r=\"3\" fill=\"var(--water)\"/><text x=\"60\" y=\"186\" text-anchor=\"middle\" font-size=\"14\">generator<\/text><text x=\"156\" y=\"196\" text-anchor=\"middle\" font-size=\"14\">shield<\/text><text x=\"240\" y=\"186\" text-anchor=\"middle\" font-size=\"14\">wheel<\/text>", "d1": "<circle cx=\"60\" cy=\"40\" r=\"8\" fill=\"#C9A227\"/><circle cx=\"60\" cy=\"160\" r=\"8\" fill=\"#C9A227\"/><text x=\"40\" y=\"105\" text-anchor=\"middle\" font-size=\"15\">gen<\/text><polygon points=\"220,50 270,100 220,150 170,100\" fill=\"var(--surf2)\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><path d=\"M68 40 H200 V60 M68 160 H200 V140\" stroke=\"var(--ink2)\" stroke-width=\"3\" fill=\"none\"/><text x=\"196\" y=\"64\" text-anchor=\"end\" font-size=\"22\" font-weight=\"700\">~<\/text><text x=\"196\" y=\"152\" text-anchor=\"end\" font-size=\"22\" font-weight=\"700\">~<\/text><text x=\"220\" y=\"106\" text-anchor=\"middle\" font-size=\"14\">bridge<\/text>", "d2": "<polygon points=\"100,50 150,100 100,150 50,100\" fill=\"var(--surf2)\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><path d=\"M100 50 V30 H300\" stroke=\"#D33\" stroke-width=\"5\" fill=\"none\"/><path d=\"M100 150 V170 H300\" stroke=\"#222\" stroke-width=\"5\" fill=\"none\"/><text x=\"100\" y=\"46\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">+<\/text><text x=\"100\" y=\"166\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">−<\/text><text x=\"260\" y=\"22\" text-anchor=\"middle\" font-size=\"14\">red<\/text><text x=\"260\" y=\"192\" text-anchor=\"middle\" font-size=\"14\">black<\/text>", "d3": "<rect x=\"180\" y=\"70\" width=\"110\" height=\"74\" rx=\"8\" fill=\"var(--pri-c)\" stroke=\"var(--pri)\" stroke-width=\"2\"/><rect x=\"196\" y=\"60\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--ink2)\"/><rect x=\"258\" y=\"60\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--ink2)\"/><text x=\"235\" y=\"114\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"500\">12 V<\/text><path d=\"M20 50 H140\" stroke=\"#D33\" stroke-width=\"5\"/><rect x=\"100\" y=\"38\" width=\"50\" height=\"24\" rx=\"8\" fill=\"#222\"/><text x=\"125\" y=\"56\" text-anchor=\"middle\" font-size=\"12\">5 A<\/text><path d=\"M150 50 H204 V60\" stroke=\"#D33\" stroke-width=\"5\" fill=\"none\"/><path d=\"M20 170 H266 V60\" stroke=\"#222\" stroke-width=\"5\" fill=\"none\"/><text x=\"80\" y=\"110\" text-anchor=\"middle\" font-size=\"15\">1. black on<\/text><text x=\"80\" y=\"132\" text-anchor=\"middle\" font-size=\"15\">2. red on<\/text>", "d4": "<polygon points=\"160,44 206,90 160,136 114,90\" fill=\"var(--surf2)\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><path d=\"M60 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M100 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M140 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M180 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M220 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M260 160 q4 -14 8 0 q-4 8 -8 0\" fill=\"var(--water)\"/><path d=\"M40 150 H280\" stroke=\"var(--ink2)\" stroke-width=\"2\" stroke-dasharray=\"6 6\"/><text x=\"160\" y=\"30\" text-anchor=\"middle\" font-size=\"15\">keep it dry and up high<\/text>", "t1": "<rect x=\"70\" y=\"40\" width=\"22\" height=\"130\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"228\" y=\"40\" width=\"22\" height=\"130\" rx=\"4\" fill=\"var(--board)\"/><rect x=\"70\" y=\"88\" width=\"22\" height=\"24\" rx=\"3\" fill=\"var(--ink2)\"/><rect x=\"228\" y=\"88\" width=\"22\" height=\"24\" rx=\"3\" fill=\"var(--ink2)\"/><line x1=\"20\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"var(--steel)\" stroke-width=\"7\"/><path d=\"M290 70 a26 26 0 1 1 -10 -20\" stroke=\"var(--pri)\" stroke-width=\"3\" fill=\"none\"/><text x=\"160\" y=\"190\" text-anchor=\"middle\" font-size=\"15\">flick: no rubbing<\/text>", "t2": "<g transform=\"translate(-40 0) scale(.75)\"><path d=\"M70 60 H210 q20 0 20 20 v20 q0 20 -20 20 H160 l-10 60 H110 l10 -60 H70z\" fill=\"#E8A33D\"/><rect x=\"230\" y=\"78\" width=\"30\" height=\"24\" fill=\"#222\"/><rect x=\"260\" y=\"86\" width=\"40\" height=\"8\" fill=\"var(--steel)\"/><text x=\"80\" y=\"196\" text-anchor=\"start\" font-size=\"15\">cordless drill<\/text><\/g><rect x=\"210\" y=\"40\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"220\" y=\"50\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"253\" y=\"71\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">AC V<\/text><circle cx=\"253\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><text x=\"255\" y=\"170\" text-anchor=\"middle\" font-size=\"14\">AC volts<\/text>", "t3": "<circle cx=\"70\" cy=\"90\" r=\"30\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"12\"/><text x=\"70\" y=\"150\" text-anchor=\"middle\" font-size=\"15\">1 coil<\/text><text x=\"160\" y=\"96\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">× 8 ≈<\/text><circle cx=\"220\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"244\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"268\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"292\" cy=\"60\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"220\" cy=\"100\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"244\" cy=\"100\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"268\" cy=\"100\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><circle cx=\"292\" cy=\"100\" r=\"9\" fill=\"none\" stroke=\"var(--copper)\" stroke-width=\"5\"/><text x=\"256\" y=\"150\" text-anchor=\"middle\" font-size=\"15\">all 8 ≈ 8×<\/text>", "t4": "<polygon points=\"100,50 150,100 100,150 50,100\" fill=\"var(--surf2)\" stroke=\"var(--ink)\" stroke-width=\"2.5\"/><rect x=\"200\" y=\"40\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"210\" y=\"50\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"243\" y=\"71\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">DC V<\/text><circle cx=\"243\" cy=\"110\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><path d=\"M100 50 C140 10 200 40 220 120 M100 150 C160 190 230 170 260 144\" stroke=\"#D33\" stroke-width=\"3\" fill=\"none\"/><text x=\"100\" y=\"106\" text-anchor=\"middle\" font-size=\"14\">+ / −<\/text>", "t5": "<g transform=\"translate(-60 10) scale(.8)\"><circle cx=\"160\" cy=\"80\" r=\"44\" fill=\"#F6D365\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"140\" y=\"120\" width=\"40\" height=\"30\" rx=\"4\" fill=\"var(--steel)\"/><path d=\"M140 150 v24 M180 150 v24\" stroke=\"#D33\" stroke-width=\"3\"/><\/g><rect x=\"200\" y=\"30\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"210\" y=\"40\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"243\" y=\"61\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">V · A<\/text><circle cx=\"243\" cy=\"100\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"700\">volts × amps = watts<\/text>", "t6": "<circle cx=\"160\" cy=\"100\" r=\"66\" fill=\"#D8B88A\"/><path d=\"M234.0 100.0 a14 14 0 0 1 0 28\" transform=\"rotate(0 234.0 100.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M212.3 152.3 a14 14 0 0 1 0 28\" transform=\"rotate(45 212.3 152.3)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M160.0 174.0 a14 14 0 0 1 0 28\" transform=\"rotate(90 160.0 174.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M107.7 152.3 a14 14 0 0 1 0 28\" transform=\"rotate(135 107.7 152.3)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M86.0 100.0 a14 14 0 0 1 0 28\" transform=\"rotate(180 86.0 100.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M107.7 47.7 a14 14 0 0 1 0 28\" transform=\"rotate(225 107.7 47.7)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M160.0 26.0 a14 14 0 0 1 0 28\" transform=\"rotate(270 160.0 26.0)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M212.3 47.7 a14 14 0 0 1 0 28\" transform=\"rotate(315 212.3 47.7)\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"100\" r=\"7\" fill=\"var(--steel)\"/><text x=\"290\" y=\"30\" text-anchor=\"end\" font-size=\"14\">all one way<\/text><path d=\"M10 190 H70\" stroke=\"#333\" stroke-width=\"16\"/><path d=\"M72 190L120 168\" stroke=\"var(--water)\" stroke-width=\"3\" fill=\"none\"/><path d=\"M120 168L113.6 175.7L110.0 167.8z\" fill=\"var(--water)\"/>", "t7": "<rect x=\"180\" y=\"80\" width=\"110\" height=\"74\" rx=\"8\" fill=\"var(--pri-c)\" stroke=\"var(--pri)\" stroke-width=\"2\"/><rect x=\"196\" y=\"70\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--ink2)\"/><rect x=\"258\" y=\"70\" width=\"16\" height=\"10\" rx=\"2\" fill=\"var(--ink2)\"/><text x=\"235\" y=\"124\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"500\">12 V<\/text><path d=\"M20 60 H90\" stroke=\"#D33\" stroke-width=\"5\"/><rect x=\"90\" y=\"20\" width=\"86\" height=\"104\" rx=\"12\" fill=\"#F2C230\" stroke=\"var(--ink)\" stroke-width=\"2\"/><rect x=\"100\" y=\"30\" width=\"66\" height=\"30\" rx=\"4\" fill=\"#E9F1E4\"/><text x=\"133\" y=\"51\" text-anchor=\"middle\" font-size=\"16\" style=\"fill:#1A1B21\">+ A<\/text><circle cx=\"133\" cy=\"90\" r=\"16\" fill=\"none\" stroke=\"#1A1B21\" stroke-width=\"2\"/><path d=\"M176 60 H206 V70\" stroke=\"#D33\" stroke-width=\"5\" fill=\"none\"/><text x=\"80\" y=\"170\" text-anchor=\"middle\" font-size=\"15\">meter in series<\/text><text x=\"80\" y=\"190\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">positive = charging<\/text>", "k1": "<path d=\"M20 50 H150\" stroke=\"var(--steel)\" stroke-width=\"16\"/><path d=\"M150 58 q6 30 0 50\" stroke=\"var(--water)\" stroke-width=\"8\" fill=\"none\"/><path d=\"M100 110 h100 l-12 80 h-76z\" fill=\"#E8A33D\"/><circle cx=\"260\" cy=\"70\" r=\"36\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"4\"/><path d=\"M260 70 V44\" stroke=\"#D33\" stroke-width=\"3\"/><text x=\"260\" y=\"140\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\">60 ÷ sec × 5<\/text><text x=\"260\" y=\"160\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">= gpm<\/text>", "k2": "<path d=\"M20 40 Q120 50 280 160\" stroke=\"#2E8B57\" stroke-width=\"10\" fill=\"none\"/><circle cx=\"280\" cy=\"150\" r=\"26\" fill=\"#fff\" stroke=\"var(--ink)\" stroke-width=\"3\"/><path d=\"M280 150 l14 -12\" stroke=\"#D33\" stroke-width=\"3\"/><text x=\"120\" y=\"150\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"700\">0.43 psi = 1 ft<\/text><text x=\"120\" y=\"172\" text-anchor=\"middle\" font-size=\"14\" class=\"q\">of head<\/text>", "k3": "<path d=\"M0 120 Q80 100 160 120 T320 120 V200 H0z\" fill=\"var(--board)\" opacity=\".6\"/><path d=\"M0 132 Q80 124 160 132 T320 132\" stroke=\"var(--water)\" stroke-width=\"6\" fill=\"none\"/><path d=\"M0 108 Q80 96 160 108 T320 108\" stroke=\"var(--water)\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"6 6\"/><circle cx=\"260\" cy=\"50\" r=\"24\" fill=\"#F6C343\"/><text x=\"110\" y=\"60\" text-anchor=\"middle\" font-size=\"15\">measure in the driest month<\/text><text x=\"110\" y=\"84\" text-anchor=\"middle\" font-size=\"13\" class=\"q\">dashed = wet season<\/text>"};
+{
+  const steps=[...document.querySelectorAll('.step')];
+  const chips=document.getElementById('chips');
+  chips.innerHTML=steps.map((s,i)=>`<button data-i="${i}"><span class="n"><span>${i===0?'•':i}</span></span>${i===0?'Overview':s.dataset.t}</button>`).join('');
+  const chipEls=[...chips.children];
+  const back=document.getElementById('back'),next=document.getElementById('next');
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  let cur=0;
+  function markDone(){steps.forEach((s,i)=>{const b=[...s.querySelectorAll('input[type=checkbox]')];chipEls[i].classList.toggle('done',b.length>0&&b.every(x=>x.checked))})}
+  function show(i,push){
+    const lbe=document.getElementById('lb');if(lbe&&lbe.classList.contains('on')){lbe.classList.remove('on');document.getElementById('lbb').replaceChildren();document.body.style.overflow=''}
+    cur=Math.max(0,Math.min(steps.length-1,i));
+    steps.forEach((s,j)=>s.classList.toggle('on',j===cur));
+    chipEls.forEach((c,j)=>{if(j===cur)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current')});
+    try{chipEls[cur].scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
+    document.getElementById('count').textContent=cur===0?'Overview':`Step ${cur} of ${steps.length-1}`;
+    document.getElementById('prog').style.width=((cur+1)/steps.length*100)+'%';
+    back.disabled=cur===0;
+    next.textContent=cur===steps.length-1?'Back to start':'Next';
+    if(push){try{history.replaceState(null,'','#'+steps[cur].id)}catch(e){location.hash=steps[cur].id}}
+    window.scrollTo(0,0);
+  }
+
+  const side=document.getElementById('side'),scrim=document.getElementById('scrim'),menu=document.getElementById('menu');
+  function setSide(o){side.classList.toggle('open',o);scrim.classList.toggle('on',o);menu.setAttribute('aria-expanded',o?'true':'false');if(o)(chipEls[cur]||side).focus()}
+  menu.addEventListener('click',()=>setSide(true));document.getElementById('sidex').addEventListener('click',()=>{setSide(false);menu.focus()});scrim.addEventListener('click',()=>setSide(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open'))setSide(false)});
+  chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i,true);setSide(false)}});
+  back.addEventListener('click',()=>show(cur-1,true));
+  next.addEventListener('click',()=>show(cur===steps.length-1?0:cur+1,true));
+  document.addEventListener('keydown',e=>{if(e.target.matches('input')||lb.classList.contains('on')||document.getElementById('dlg').classList.contains('on'))return;if(e.key==='ArrowRight')show(cur+1,true);if(e.key==='ArrowLeft')show(cur-1,true)});
+  window.addEventListener('hashchange',()=>{const j=steps.findIndex(s=>'#'+s.id===location.hash);if(j>=0&&j!==cur)show(j,false)});
+  const boxes=[...document.querySelectorAll('ul.do input')];
+  let ref=null,dirty=false,writing=false,again=false,wt;
+  const collect=()=>{const o={};boxes.forEach(b=>{if(b.checked)o[b.id]=true});return o};
+  async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({checks:collect()})}catch(e){}writing=false;if(again){again=false;flush()}}
+  boxes.forEach(b=>{b.checked=store.get('hydro-'+b.id)==='1';b.addEventListener('change',()=>{dirty=true;store.set('hydro-'+b.id,b.checked?'1':'0');markDone();clearTimeout(wt);wt=setTimeout(flush,500)})});
+  (async()=>{try{
+    if(!window.claude||typeof claude.use!=='function')return;
+    const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    const r=db.doc('data/users/'+uid+'/progress');const snap=await r.get();ref=r;
+    if(snap.exists&&!dirty){const c=(snap.data()||{}).checks||{};boxes.forEach(b=>{b.checked=c[b.id]===true;store.set('hydro-'+b.id,b.checked?'1':'0')});markDone()}
+    else if(Object.keys(collect()).length)flush();
+  }catch(e){}})();
+  const head=document.getElementById('head'),gpm=document.getElementById('gpm'),out=document.getElementById('watts');
+  function calc(){const h=Math.max(0,+head.value||0),q=Math.max(0,+gpm.value||0),w=h*q/10;const kwh=w*24/1000;out.innerHTML='';out.append(document.createTextNode(Math.round(w).toLocaleString()+' W'));const s=document.createElement('small');s.textContent=`about ${kwh<10?kwh.toFixed(1):Math.round(kwh)} kWh per day if it runs 24 hours`;out.append(s)}
+  head.addEventListener('input',calc);gpm.addEventListener('input',calc);calc();
+
+  const toastEl=document.getElementById('toast');let tt;
+  function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2200)}
+  function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+  function copyText(t,label){const done=ok=>toast(ok?'Copied: '+label:'Copy was blocked. Press and hold the item text to select it.');try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(fallbackCopy(t)))}catch(e){done(fallbackCopy(t))}}
+  document.querySelectorAll('ul.do li[data-q]').forEach(li=>{const q=li.dataset.q,amz=li.dataset.store==='amazon';const row=document.createElement('div');row.className='acts';
+    const a=document.createElement('a');a.className='shop';a.href=li.dataset.url||'https://www.amazon.com/s?k='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent=li.dataset.url?'Open on Amazon':'Search Amazon';
+    const b=document.createElement('button');b.type='button';b.className='cp';b.textContent='Copy';b.setAttribute('aria-label','Copy search phrase: '+q);b.addEventListener('click',()=>copyText(q,q));
+    row.append(a,b);li.append(row)});
+  document.querySelectorAll('.qc').forEach(b=>b.addEventListener('click',()=>copyText(b.dataset.q,b.dataset.q)));
+  document.getElementById('copyall').addEventListener('click',()=>{const lines=[];document.querySelectorAll('#parts ul.do li').forEach(li=>{const c=li.querySelector('input');if(c&&c.checked)return;if(li.dataset.q){const qt=li.querySelector('.qty');lines.push((qt?qt.textContent+' - ':'')+li.dataset.q)}else li.querySelectorAll('.qc').forEach(b=>lines.push(b.dataset.q))});if(!lines.length){toast('Everything is checked off');return}copyText(lines.join('\n'),lines.length+' items')});
+
+  const lb=document.getElementById('lb'),lbb=document.getElementById('lbb'),lbt=document.getElementById('lbt'),lbc=document.getElementById('lbc');let lbFrom=null;
+  function openLb(f){lbFrom=document.activeElement;const sv=f.querySelector('svg').cloneNode(true);sv.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));lbb.replaceChildren(sv);const st=f.closest('.step');lbt.textContent=st.querySelector('h1').textContent;lbc.textContent=(f.querySelector('figcaption')||{}).textContent||'';lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus()}
+  function closeLb(){lb.classList.remove('on');lbb.replaceChildren();document.body.style.overflow='';if(lbFrom&&lbFrom.focus)lbFrom.focus()}
+
+  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
+  function openPic(svgInner,title,cap){lbFrom=document.activeElement;lbb.innerHTML='<svg viewBox="0 0 320 200" role="img">'+svgInner+'</svg>';lbt.textContent=title;lbc.textContent=cap;lb.classList.add('on');document.body.style.overflow='hidden';document.getElementById('lbx').focus()}
+  document.querySelectorAll('figure').forEach(f=>{const b=document.createElement('button');b.type='button';b.className='zoom';b.textContent='Expand';b.setAttribute('aria-label','Expand diagram');f.append(b);f.addEventListener('click',()=>openLb(f))});
+  document.querySelectorAll('ul.do li').forEach(li=>{const c=li.querySelector('input[type=checkbox]');if(!c||!PICS[c.id])return;const txt=li.querySelector('label span').textContent.trim();const b=document.createElement('button');b.type='button';b.className='ib';b.innerHTML=ICON;b.setAttribute('aria-label','View image: '+txt);b.addEventListener('click',e=>{e.stopPropagation();openPic(PICS[c.id],li.closest('.step').querySelector('h1').textContent,txt)});if(li.closest('#parts')){b.className='thumb';b.innerHTML='<svg viewBox="0 0 320 200" aria-hidden="true">'+PICS[c.id]+'</svg>';const lab=li.querySelector('label');lab.insertBefore(b,lab.querySelector('span'));b.addEventListener('click',e=>e.preventDefault());return}const acts=li.querySelector('.acts');if(acts)acts.prepend(b);else li.append(b)});
+  document.getElementById('lbx').addEventListener('click',closeLb);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on'))closeLb()},true);
+
+  const dlg=document.getElementById('dlg'),dmsg=document.getElementById('dmsg');let dlFrom=null;
+  const openDlg=()=>{dlFrom=document.activeElement;dmsg.textContent='';dlg.classList.add('on');document.getElementById('o-man').focus()};
+  const closeDlg=()=>{dlg.classList.remove('on');if(dlFrom&&dlFrom.focus)dlFrom.focus()};
+  document.getElementById('exp').addEventListener('click',openDlg);
+  document.getElementById('dclose').addEventListener('click',closeDlg);
+  dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.contains('on'))closeDlg()});
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  function buildManual(){
+    const vars='--copper:#C0682F;--water:#2F7FC1;--steel:#8A8F99;--board:#C9A27A;--ink:#1A1B21;--ink2:#44464F;--surf:#F3F3FA;--surf2:#E8E7EF;--outline:#757780;--line:#C5C6D0;--bg:#fff;--pri:#0057D1;--pri-c:#DAE2FF;--on-pri-c:#001A43;--err-c:#FFDAD6;--on-err-c:#410002';
+    let body='';
+    steps.forEach((st,i)=>{
+      const c=st.cloneNode(true);
+      c.querySelectorAll('.acts,.ib,.zoom,.vbtn,.copyall,button').forEach(n=>n.remove());
+      c.querySelectorAll('p').forEach(n=>{if(/^Tap an item|^Tap any step/.test(n.textContent.trim()))n.remove()});
+      c.querySelectorAll('.calc').forEach(n=>{const d=document.createElement('p');d.className='formula';d.textContent='Watts ≈ head (ft) × flow (gpm) ÷ 10. Example: 20 ft × 30 gpm ÷ 10 = 60 W.';n.replaceWith(d)});
+      c.querySelectorAll('ul.do li').forEach(li=>{const inp=li.querySelector('input');const id=inp&&inp.id;const lab=li.querySelector('label span');const row=document.createElement('div');row.className='it';
+        row.innerHTML='<span class="bx"></span>'+(id&&PICS[id]?'<svg class="pic" viewBox="0 0 320 200">'+PICS[id]+'</svg>':'<span class="pic"></span>')+'<div class="tx">'+(lab?lab.innerHTML:'')+'</div>';
+        li.replaceChildren(row)});
+      c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+      c.querySelectorAll('td[data-l]').forEach(n=>n.removeAttribute('data-l'));
+      body+='<section class="pg">'+c.innerHTML+'</section>';
+    });
+    const css=`:root{${vars}}*{box-sizing:border-box}body{margin:0;font:11pt/1.45 "Roboto Flex",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+.bar{position:sticky;top:0;background:#0057D1;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;font:15px sans-serif}
+.bar button{font:600 15px sans-serif;padding:10px 18px;border-radius:20px;border:0;background:#fff;color:#0057D1;cursor:pointer}
+.wrap{max-width:820px;margin:auto;padding:24px}
+.cover h1{font-size:30pt;margin:0 0 6px}.cover p{color:var(--ink2)}
+.pg{padding:8px 0 18px;border-top:1px solid var(--line)}
+.k{color:#0057D1;font-weight:600;font-size:10pt;margin:10px 0 2px}h1{font-size:20pt;line-height:1.15;margin:0 0 8px;font-weight:600}h2{font-size:13pt;margin:16px 0 6px}
+p{margin:0 0 8px}figure{margin:10px 0;background:var(--surf);border-radius:10px;padding:10px;break-inside:avoid}figure svg{display:block;width:100%;height:auto;max-height:3.4in}figcaption{font-size:9.5pt;color:var(--ink2);padding-top:4px}
+svg text{font-family:inherit;fill:var(--ink)}svg .q{fill:var(--ink2)}
+ul.do{list-style:none;padding:0;margin:0}ul.do li{break-inside:avoid;border-bottom:1px solid #eee}
+.it{display:flex;gap:12px;align-items:center;padding:6px 0}.bx{flex:none;width:14px;height:14px;border:1.5px solid #555;border-radius:3px}
+.pic{flex:none;width:96px;height:60px;background:var(--surf);border-radius:6px}.tx{flex:1}
+.qty{font-style:normal;font-weight:700;font-size:9pt;padding:1px 6px;border-radius:8px;background:var(--pri-c);color:var(--on-pri-c);margin-right:4px;white-space:nowrap}
+.note{border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--pri-c);break-inside:avoid}.note.warn{background:var(--err-c)}.note b{display:block}
+table{width:100%;border-collapse:collapse;font-size:10pt;margin:6px 0}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.links{display:block}.links a{display:block;color:#0057D1;text-decoration:none;margin:3px 0}.links a::after{content:" — " attr(href);color:var(--ink2);font-size:8.5pt;word-break:break-all}
+.where{display:block;font-size:9.5pt;color:var(--ink2);margin-top:2px}html{scroll-padding-top:70px}.formula{font-weight:600;background:var(--surf);padding:8px 12px;border-radius:8px}
+@page{margin:0.6in}@media print{.bar{display:none}.wrap{padding:0;max-width:none}.pg{break-before:page;border:0}.pg:first-of-type{break-before:auto}a{color:#0057D1}}`;
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hydro Generator Build Manual</title><style>${css}</style></head><body>
+<div class="bar"><span>Hydro Generator Build Manual</span><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="wrap"><div class="cover"><h1>Hydro Generator Build Manual</h1><p>Exported ${esc(today())}. Step-by-step build of a small water-wheel generator: 8 coils, 8 magnets, bridge rectifier, 12 V battery.</p></div>${body}</div></body></html>`;
+  }
+  function buildCsv(){
+    const q=v=>(v==='TRUE'||v==='FALSE')?v:'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Have it','Category','Qty','Item','What it is / where to find it','Amazon search phrase']];
+    document.querySelectorAll('#parts h2').forEach(h=>{let ul=h.nextElementSibling;if(!ul||!ul.matches('ul.do'))return;ul.querySelectorAll('li').forEach(li=>{const qt=li.querySelector('.qty');const sp=li.querySelector('label span').cloneNode(true);const qq=sp.querySelector('.qty');if(qq)qq.remove();const wh=sp.querySelector('.where');const wt=wh?wh.textContent:'';if(wh)wh.remove();sp.querySelectorAll('.thumb').forEach(n=>n.remove());rows.push([li.querySelector('input').checked?'TRUE':'FALSE',h.textContent,qt?qt.textContent:'',sp.textContent.trim(),wt,li.dataset.q||''])})});
+    return '﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  }
+  async function doSave(filename,make){
+    dmsg.textContent='Preparing…';
+    let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+    if(!dl){dmsg.textContent="Saving isn't available in this view. Open the app in a browser or on a computer to save files.";return}
+    try{await dl.save({filename,data:make()});dmsg.textContent='Saved '+filename+'.'}
+    catch(e){const c=e&&e.code;dmsg.textContent=c==='declined'?'Save canceled.':c==='rate_limited'?'A save is already open. Try again in a moment.':c==='host_unavailable'?"This app can't save files. Open it in a browser or on a computer.":"Couldn't save the file here."}
+  }
+  document.getElementById('o-man').addEventListener('click',()=>doSave('Hydro-Generator-Manual.html',buildManual));
+  document.getElementById('o-csv').addEventListener('click',()=>doSave('Hydro-Generator-Shopping-List.csv',buildCsv));
+  markDone();
+  const start=steps.findIndex(s=>'#'+s.id===location.hash);
+  show(start>=0?start:0,false);
+  setTimeout(()=>window.scrollTo(0,0),60);
+}
+</script>
+</body>
+</html>

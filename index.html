@@ -241,7 +241,7 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <h2 id="apps-h">Apps</h2>
   <p class="intro">Apps built for each project.</p>
   <div class="mlist">
-   <a class="manual" href="coming-soon.html">
+   <a class="manual" href="apps/hydro-generator/">
     <h3>Hydroelectric generator</h3>
     <p>A clickable, step-by-step app for building the PVC cup water wheel generator.</p>
     <span class="go">Open the app →</span>
@@ -256,12 +256,12 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <h2 id="games-h">Games</h2>
   <p class="intro">Games to play on a phone, held upright or sideways, or on a computer.</p>
   <div class="mlist">
-   <a class="manual" href="coming-soon.html">
+   <a class="manual" href="games/jumper/">
     <h3>Jumper</h3>
     <p>A two-level jumping game drawn in pencil, highlighter and crayon. Hop over spike pits and up the ledges to reach the star. Plays with the keyboard, or with big buttons on a phone.</p>
     <span class="go">Play the game →</span>
    </a>
-   <a class="manual" href="coming-soon.html">
+   <a class="manual" href="games/little-learners/">
     <h3>Little learners: games for Lily</h3>
     <p>Ten talking learning games for ages 3 to 5 (counting, colors, shapes, letters, patterns, animal sounds, big and small, more or fewer, odd one out and memory match), plus a coloring book with tap-to-fill and freehand drawing.</p>
     <span class="go">Play the games →</span>
@@ -300,7 +300,7 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <h2 id="man-h">Manuals</h2>
   <p class="intro">Step-by-step guides for each build.</p>
   <div class="mlist">
-   <a class="manual" href="coming-soon.html">
+   <a class="manual" href="manuals/hydro-generator.html">
     <h3>Hydroelectric generator</h3>
     <p>How to build a PVC cup water wheel that spins 8 magnets past 8 coils to make electricity.</p>
     <span class="go">Open the manual →</span>
@@ -344,7 +344,7 @@ a.cardlink,.manual,a.wk{will-change:auto}
  const showTT=()=>tt.classList.toggle('on',scrollY>400);
  addEventListener('scroll',showTT,{passive:true});showTT();
  tt.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
- const weeks=[{n:1,t:"Hydroelectric generator",now:true,url:"coming-soon.html"},{n:2,t:"Next"},{n:3,t:"Coming up"},{n:4,t:"Coming up"}];
+ const weeks=[{n:1,t:"Hydroelectric generator",now:true,url:"apps/hydro-generator/"},{n:2,t:"Next"},{n:3,t:"Coming up"},{n:4,t:"Coming up"}];
  document.getElementById('weeks').innerHTML=weeks.map(w=>w.url?`<a class="wk${w.now?' now':''}" href="${w.url}"><b>Project ${w.n}</b><span class="tag">${w.t}</span></a>`:`<div class="wk${w.now?' now':''}"><b>Project ${w.n}</b><span class="tag">${w.t}</span></div>`).join('');
  const fields=[["Project","Hydroelectric generator"],["Kind","Build with an app and a manual"],["What he made","A water wheel made of PVC cups that spins 8 magnets past 8 coils to make electricity"],["What he learned","One thing that clicked"],["Next project","The idea for the next build"]];
  document.getElementById('fields').innerHTML=fields.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('');
