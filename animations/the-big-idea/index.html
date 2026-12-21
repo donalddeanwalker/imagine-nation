@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Big Idea · Imagine Nation animation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0066ff;--sun:#ffc83d;--coral:#ff6b5b;--ink:#0b1533;--night:#0a1a4a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0d1226;color:#e6ebff;font:16px/1.5 Roboto,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:1000px;padding:16px max(16px,4vw) 8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header a{color:#e6ebff;text-decoration:none;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+header a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+h1{margin:0;font:600 clamp(26px,4vw,36px)/1.1 Fredoka,Roboto,sans-serif}
+main{width:100%;max-width:1000px;padding:8px max(16px,4vw) 32px}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:var(--night);aspect-ratio:16/9}
+.stage svg{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+.bar p{margin:0;color:#aab4d6;max-width:60ch}
+button{font:600 18px Fredoka,Roboto,sans-serif;background:var(--sun);color:var(--ink);border:0;border-radius:24px;min-height:48px;padding:0 24px;cursor:pointer}
+/* timeline: 10s, plays once, Replay restarts it */
+.run .glow{animation:glow 1.6s ease-out .4s both}
+.run .bulb{animation:pop .6s cubic-bezier(.3,1.6,.5,1) .2s both}
+.run .bulbmove{animation:bulbup 1s ease-in-out 2s both}
+.run .bp{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease-in-out 2.6s forwards}
+.run .wheel{animation:fade .6s ease-out 5.2s both}
+.run .spin{animation:spin 1.4s linear 5.4s infinite}
+.run .drop{animation:drop .9s linear 5.4s infinite}
+.run .drop.d2{animation-delay:5.7s}.run .drop.d3{animation-delay:6s}
+.run .lamp{animation:lampon .5s ease-out 6.6s both}
+.run .title{animation:rise .7s cubic-bezier(.3,1.4,.5,1) 7.6s both}
+.run .sub{animation:rise .7s cubic-bezier(.3,1.4,.5,1) 8.1s both}
+.run .spark{animation:twinkle 1.2s ease-in-out 8.4s infinite both}
+@keyframes glow{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes bulbup{from{transform:translate(0,0) scale(1)}to{transform:translate(-330px,-60px) scale(.6)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}20%{opacity:1}to{transform:translateY(70px);opacity:0}}
+@keyframes lampon{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.glow,.bulb,.bulbmove,.wheel,.spin,.drop,.spark,.title,.sub,.lamp{transform-box:fill-box;transform-origin:center}
+.bulbmove{transform-box:view-box;transform-origin:480px 250px}
+@media (prefers-reduced-motion:reduce){.run *{animation:none!important}.bp{stroke-dasharray:none}.bulbmove{transform:translate(-330px,-60px) scale(.6)}}
+</style>
+</head>
+<body>
+<header>
+ <a href="../../">← Back to Imagine Nation</a>
+ <h1>The Big Idea</h1>
+</header>
+<main>
+ <div class="stage" id="stage">
+  <svg viewBox="0 0 960 540" role="img" aria-label="Animation: a light bulb switches on, a water wheel is sketched as a blueprint, then it spins in falling water and lights a lamp. Text: Imagine it. Build it.">
+   <defs>
+    <radialGradient id="g"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1f3a8a" stroke-width="1"/></pattern>
+    <path id="st" d="M0-12L3.5-3.5 12 0 3.5 3.5 0 12-3.5 3.5-12 0-3.5-3.5Z"/>
+   </defs>
+   <rect width="960" height="540" fill="url(#grid)" opacity=".55"/>
+   <!-- the idea -->
+   <g class="bulbmove">
+    <circle class="glow" cx="480" cy="230" r="150" fill="url(#g)"/>
+    <g class="bulb">
+     <circle cx="480" cy="230" r="70" fill="#ffc83d"/>
+     <path d="M445 265 Q480 300 515 265 L505 300 H455Z" fill="#ffc83d"/>
+     <rect x="452" y="300" width="56" height="16" rx="6" fill="#e6ebff"/>
+     <rect x="458" y="318" width="44" height="14" rx="6" fill="#c9d4f5"/>
+     <path d="M450 232l20 22 42-48" fill="none" stroke="#0b1533" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+     <circle cx="458" cy="206" r="12" fill="#fff6d1"/>
+    </g>
+   </g>
+   <!-- blueprint sketch of the water wheel -->
+   <g fill="none" stroke="#9fc0ff" stroke-width="4" stroke-linecap="round">
+    <circle class="bp" pathLength="1" cx="560" cy="300" r="120"/>
+    <circle class="bp" pathLength="1" cx="560" cy="300" r="22"/>
+    <path class="bp" pathLength="1" d="M560 180V420M440 300H680M475 215L645 385M645 215L475 385"/>
+    <path class="bp" pathLength="1" d="M680 300H800M800 260H880V340H800Z"/>
+   </g>
+   <!-- the built wheel -->
+   <g class="wheel">
+    <g class="spin">
+     <circle cx="560" cy="300" r="120" fill="none" stroke="#ff6b5b" stroke-width="14"/>
+     <path d="M560 180V420M440 300H680M475 215L645 385M645 215L475 385" stroke="#ffc83d" stroke-width="10" stroke-linecap="round"/>
+     <g fill="#0066ff" stroke="#e6ebff" stroke-width="3">
+      <path d="M548 168h24l-4 24h-16z"/><path d="M548 408h24l-4-24h-16z"/><path d="M428 288v24l24-4v-16z"/><path d="M692 288v24l-24-4v-16z"/>
+      <path d="M465 199l17 17-19 14-12-12z"/><path d="M655 401l-17-17 19-14 12 12z"/><path d="M655 199l-17 17 14 19 12-12z"/><path d="M465 401l17-17-14-19-12 12z"/>
+     </g>
+     <circle cx="560" cy="300" r="22" fill="#e6ebff"/>
+    </g>
+    <rect x="680" y="292" width="120" height="16" rx="6" fill="#aab4d6"/>
+    <rect x="800" y="256" width="84" height="88" rx="14" fill="#3b4f8f"/>
+    <g fill="#4cc9f0"><path class="drop" d="M470 120q8 14 0 22q-8-8 0-22z"/><path class="drop d2" d="M490 110q8 14 0 22q-8-8 0-22z"/><path class="drop d3" d="M510 125q8 14 0 22q-8-8 0-22z"/></g>
+    <path d="M440 70 Q480 70 495 115" fill="none" stroke="#4cc9f0" stroke-width="16" stroke-linecap="round" opacity=".8"/>
+    <g class="lamp"><circle cx="842" cy="300" r="60" fill="url(#g)"/><circle cx="842" cy="300" r="20" fill="#ffc83d"/></g>
+   </g>
+   <!-- title -->
+   <text class="title" x="480" y="488" text-anchor="middle" font-family="Fredoka, Roboto, sans-serif" font-weight="600" font-size="56" fill="#ffffff">Imagine it. <tspan fill="#ffc83d">Build it.</tspan></text>
+   <text class="sub" x="480" y="526" text-anchor="middle" font-family="Roboto, sans-serif" font-size="20" fill="#aab4d6">Imagine Nation · imaginenation.site</text>
+   <g fill="#ffffff"><use class="spark" href="#st" x="110" y="90"/><use class="spark" href="#st" x="880" y="110" style="animation-delay:8.8s"/><use class="spark" href="#st" x="90" y="420" style="animation-delay:9.1s"/><use class="spark" href="#st" x="900" y="440" style="animation-delay:8.6s"/></g>
+  </svg>
+ </div>
+ <div class="bar">
+  <p>A sample animation: an idea switches on, gets sketched as a plan, and becomes a working water wheel.</p>
+  <button type="button" id="replay">Replay</button>
+ </div>
+</main>
+<script>
+const st=document.getElementById('stage');
+function play(){st.classList.remove('run');void st.offsetWidth;st.classList.add('run')}
+document.getElementById('replay').addEventListener('click',play);
+play();
+</script>
+</body>
+</html>
