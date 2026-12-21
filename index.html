@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagine Nation</title>
+<meta name="claude:search" content="A bright company website for a young maker's studio that builds apps, manuals, animations, comics and vlogs. Visitors browse what the studio makes, open its apps, play its games, read build manuals and follow weekly projects. Blue hero with an illustrated desk scene of a manual, phone and light bulb. Like a kid founder's portfolio or maker blog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a young founder's company site, bright and proud but tidy
+   IDEA a maker's workbench: each week a new build is set out on the desk
+   PICTURE a wide desk scene: open manual, a phone with app tiles, a lit bulb
+   COLOUR w4 blue #0066FF field, white, sunny yellow accent, coral spark; deep navy at night
+   TYPE Fredoka for display, Roboto for text (Material 3)
+   LAYOUT nav, blue hero with title across the top and the desk scene full width beneath; then makes, projects, about, footer; stacks under 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1226);
+--ink:light-dark(#0b1533,#e6ebff);
+--soft:light-dark(#4a5578,#aab4d6);
+--pri:#0066ff;
+--onpri:#ffffff;
+--pc:light-dark(#dae2ff,#1b2a5c);
+--onpc:light-dark(#001946,#dae2ff);
+--sun:#ffc83d;
+--coral:#ff6b5b;
+--surf:light-dark(#f3f5ff,#161d3a);
+--line:light-dark(#d5dbf2,#2a3460);
+--hero:light-dark(#0066ff,#0a2a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.totop{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));width:52px;height:52px;border:0;border-radius:50%;background:var(--sun);color:#0b1533;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .2s,transform .2s;z-index:10}
+.totop.on{opacity:1;pointer-events:auto;transform:none}
+.totop:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.totop svg{width:24px;height:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Roboto,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:22px}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+nav{background:var(--hero);color:var(--onpri)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:14px}
+.mark{display:flex;align-items:center;gap:10px;font:600 22px/1 Fredoka,Roboto,sans-serif;text-decoration:none}
+.mark svg{width:30px;height:30px;flex:none}
+.links{display:flex;flex-wrap:wrap;gap:4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;font-weight:500;text-decoration:none}
+.links a:hover{background:rgba(255,255,255,.14)}
+.links a:focus-visible,.mark:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero{background:var(--hero);color:var(--onpri);padding-bottom:0}
+.hero h1{font-size:clamp(52px,9vw,96px)}
+.lede{font-size:clamp(18px,2.2vw,22px);max-width:34ch;margin-top:14px}
+.draft{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.16);font-size:14px}
+.scene{position:relative;height:clamp(220px,32vw,380px);margin-top:clamp(20px,3vw,36px)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.makes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px}
+.card{background:var(--surf);border-radius:28px;padding:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+.card svg{width:72px;height:72px}
+.card p{color:var(--soft);margin-top:8px;max-width:46ch}
+.intro{color:var(--soft);margin-top:10px;max-width:60ch;font-size:17px}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.wk{border-radius:20px;padding:18px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;border:2px dashed var(--line);color:var(--soft)}
+.wk b{font:600 20px/1.1 Fredoka,Roboto,sans-serif;color:var(--ink)}
+.wk.now{border:0;background:var(--pri);color:var(--onpri)}
+.wk.now b{color:var(--onpri)}
+.wk .tag{font-size:14px}
+.entry{margin-top:20px;background:var(--surf);border-radius:28px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.entry dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 18px;align-content:start}
+.entry dt{font-weight:500}
+.entry dd{margin:0;color:var(--soft)}
+a.cardlink{text-decoration:none;color:inherit;transition:transform .15s}
+a.cardlink:hover{transform:translateY(-3px)}
+a.cardlink:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.sub{display:none}
+body.subpage>nav,body.subpage>header,body.subpage>section:not(.on){display:none}
+body.subpage>section.sub.on{display:block}
+.soon{margin-top:28px;background:var(--surf);border-radius:28px;padding:clamp(32px,6vw,64px);text-align:center}
+.soon b{display:block;font:600 clamp(28px,4vw,40px)/1.1 Fredoka,Roboto,sans-serif;color:var(--pri)}
+.soon p{color:var(--soft);margin-top:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--pri);font-weight:500;text-decoration:none;margin-bottom:12px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px}
+.manual{display:block;background:var(--surf);border-radius:28px;padding:28px;text-decoration:none;color:inherit;transition:transform .15s}
+.manual:hover{transform:translateY(-3px)}
+.manual:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.manual p{color:var(--soft);margin-top:8px}
+.manual .go{display:inline-block;margin-top:16px;color:var(--pri);font-weight:500}
+a.wk{text-decoration:none;cursor:pointer;transition:transform .15s,filter .15s}
+a.wk:hover{transform:translateY(-3px);filter:brightness(1.1)}
+a.wk:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.media{border-radius:20px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;text-align:center;padding:24px;min-height:200px}
+.media svg{width:64px;height:64px;margin-bottom:8px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:center}
+.about .big{font:500 clamp(22px,2.6vw,28px)/1.3 Fredoka,Roboto,sans-serif}
+.about p+p{margin-top:14px;color:var(--soft)}
+.badge{aspect-ratio:1;max-width:300px;width:100%;justify-self:center}
+footer{background:var(--hero);color:var(--onpri)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+footer small{font-size:14px;opacity:.9}
+.bulb-glow{opacity:.6}
+.scene{contain:layout paint}
+.scene svg{will-change:transform;transform:translateZ(0)}
+a.cardlink,.manual,a.wk{will-change:auto}
+@media(max-width:900px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.makes,.entry,.about{grid-template-columns:minmax(0,1fr)}.badge{max-width:220px}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.card svg{width:56px;height:56px}.entry dl{grid-template-columns:minmax(0,1fr);gap:2px}.entry dd{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+ <div class="wrap band" style="padding-block:14px">
+  <a class="mark" href="#top" aria-label="Imagine Nation home">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13" r="10" fill="#ffc83d"/><rect x="11" y="23" width="10" height="6" rx="2" fill="#ffffff"/><path d="M12 13l3 3 5-6" fill="none" stroke="#0b1533" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   Imagine Nation
+  </a>
+  <div class="links">
+   <a href="#make">What we make</a>
+   <a href="#games">Games</a>
+   <a href="#projects">Projects</a>
+   <a href="#about">About</a>
+  </div>
+ </div>
+</nav>
+
+<header class="hero band" id="top">
+ <div class="wrap">
+  <h1>Imagine Nation</h1>
+  <p class="lede">Apps, manuals, animations, comics and vlogs, built by Aiden Walker.</p>
+  <span class="draft">We're makers. We turn ideas into real things and learn from every build.</span>
+ </div>
+ <div class="scene" role="img" aria-label="A desk with an open manual, a phone showing app tiles and a glowing light bulb">
+  <svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f2b52b"/></linearGradient>
+    <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf0ff"/><stop offset="1" stop-color="#c9d7ff"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+    <path id="spark" d="M0-14L4-4 14 0 4 4 0 14-4 4-14 0-4-4Z"/>
+   </defs>
+   <g fill="#ffffff" opacity=".22" id="sparks"></g>
+   <rect x="-20" y="318" width="1240" height="80" fill="url(#desk)"/>
+   <rect x="-20" y="318" width="1240" height="8" fill="#fff0bf"/>
+   <!-- manual -->
+   <g transform="translate(250 196)">
+    <ellipse cx="120" cy="124" rx="150" ry="14" fill="#000" opacity=".16"/>
+    <path d="M0 18 Q60 0 120 18 L120 122 Q60 104 0 122Z" fill="#ffffff"/>
+    <path d="M120 18 Q180 0 240 18 L240 122 Q180 104 120 122Z" fill="#f1f4ff"/>
+    <path d="M120 18 L120 122" stroke="#c7d1f0" stroke-width="3"/>
+    <g stroke="#9fb0e0" stroke-width="5" stroke-linecap="round">
+     <path d="M22 40h76M22 58h60M22 76h70M22 94h48"/>
+     <path d="M142 40h76M142 58h52"/>
+    </g>
+    <rect x="142" y="72" width="70" height="36" rx="8" fill="#ff6b5b"/>
+    <path d="M154 98l14-14 10 10 8-8 14 12" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+   </g>
+   <!-- phone -->
+   <g transform="translate(520 40)">
+    <ellipse cx="80" cy="282" rx="104" ry="12" fill="#000" opacity=".18"/>
+    <rect x="0" y="0" width="160" height="280" rx="28" fill="#0b1533"/>
+    <rect x="10" y="12" width="140" height="256" rx="20" fill="url(#scr)"/>
+    <rect x="58" y="20" width="44" height="8" rx="4" fill="#0b1533"/>
+    <g id="tiles"></g>
+    <rect x="30" y="226" width="100" height="26" rx="13" fill="#0066ff"/>
+   </g>
+   <!-- bulb -->
+   <g transform="translate(830 92)">
+    <circle cx="80" cy="80" r="120" fill="url(#glow)" class="bulb-glow"/>
+    <ellipse cx="80" cy="230" rx="80" ry="12" fill="#000" opacity=".16"/>
+    <circle cx="80" cy="80" r="66" fill="#ffc83d"/>
+    <path d="M40 112 Q80 150 120 112 L110 150 H50Z" fill="#ffc83d"/>
+    <circle cx="58" cy="58" r="16" fill="#fff6d1"/>
+    <rect x="50" y="150" width="60" height="20" rx="6" fill="#e6ebff"/>
+    <rect x="54" y="172" width="52" height="18" rx="6" fill="#c9d4f5"/>
+    <rect x="62" y="192" width="36" height="34" rx="8" fill="#9fb0e0"/>
+    <path d="M62 92 l12 14 l12 -26 l12 26 l12 -14" fill="none" stroke="#f08a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<section class="band" id="make" aria-labelledby="make-h">
+ <div class="wrap">
+  <h2 id="make-h">What we make</h2>
+  <div class="makes">
+   <a class="card cardlink" href="#apps">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="16" y="4" width="40" height="64" rx="10" fill="#0066ff"/><rect x="21" y="12" width="30" height="46" rx="5" fill="#dae2ff"/><rect x="25" y="17" width="10" height="10" rx="3" fill="#ffc83d"/><rect x="37" y="17" width="10" height="10" rx="3" fill="#ff6b5b"/><rect x="25" y="30" width="10" height="10" rx="3" fill="#0066ff"/><rect x="37" y="30" width="10" height="10" rx="3" fill="#ffc83d"/></svg>
+    <div><h3>Apps</h3><p>Programs Aiden Walker plans, designs and builds, one feature at a time.</p></div>
+   </a>
+   <a class="card cardlink" href="#games">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M14 22h44a10 10 0 0 1 10 10l2 16a8 8 0 0 1-14 6l-6-8H22l-6 8A8 8 0 0 1 2 48l2-16a10 10 0 0 1 10-10z" fill="#0066ff"/><path d="M20 30v12M14 36h12" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="32" r="4" fill="#ffc83d"/><circle cx="56" cy="40" r="4" fill="#ff6b5b"/></svg>
+    <div><h3>Games</h3><p>Games to play on a phone or computer, from jumping adventures to learning games for little kids.</p></div>
+   </a>
+   <a class="card cardlink" href="#manuals">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M6 16 Q21 10 36 16 V60 Q21 54 6 60Z" fill="#ff6b5b"/><path d="M36 16 Q51 10 66 16 V60 Q51 54 36 60Z" fill="#ffc83d"/><path d="M36 16V60" stroke="#0b1533" stroke-width="2.5"/><path d="M13 28h16M13 36h12M43 28h16M43 36h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><h3>Manuals</h3><p>Guides that show how each build works, step by step.</p></div>
+   </a>
+   <a class="card cardlink" href="#animations">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="44" rx="8" fill="#0b1533"/><g fill="#ffc83d"><rect x="10" y="18" width="6" height="5" rx="1"/><rect x="10" y="49" width="6" height="5" rx="1"/><rect x="56" y="18" width="6" height="5" rx="1"/><rect x="56" y="49" width="6" height="5" rx="1"/></g><rect x="20" y="18" width="32" height="36" rx="4" fill="#dae2ff"/><path d="M31 28v16l13-8z" fill="#ff6b5b"/></svg>
+    <div><h3>Animations</h3><p>Short animated stories and moving pictures, frame by frame.</p></div>
+   </a>
+   <a class="card cardlink" href="#comics">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="8" width="60" height="56" rx="6" fill="#ffffff" stroke="#0b1533" stroke-width="3"/><path d="M36 8v56M6 36h30" stroke="#0b1533" stroke-width="3"/><rect x="10" y="12" width="22" height="20" rx="2" fill="#ffc83d"/><rect x="40" y="12" width="22" height="48" rx="2" fill="#0066ff"/><path d="M12 42h20a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-12l-6 5v-5a4 4 0 0 1-2-4v-6a4 4 0 0 1 0 0z" fill="#ff6b5b"/></svg>
+    <div><h3>Comics</h3><p>Comic strips with characters, panels and speech bubbles.</p></div>
+   </a>
+   <a class="card cardlink" href="#vlogs">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="20" width="44" height="34" rx="8" fill="#0066ff"/><path d="M50 31l16-9v30l-16-9z" fill="#0066ff"/><circle cx="28" cy="37" r="9" fill="#dae2ff"/><circle cx="28" cy="37" r="4" fill="#0b1533"/><circle cx="14" cy="14" r="6" fill="#ff6b5b"/></svg>
+    <div><h3>Vlogs</h3><p>Videos where Aiden Walker shows what he's building and talks it through.</p></div>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="projects" aria-labelledby="proj-h" style="padding-top:0">
+ <div class="wrap">
+  <h2 id="proj-h">Projects</h2>
+  <p class="intro">Every build gets its own entry: what Aiden Walker made, what he learned, and a photo or video of it working.</p>
+  <div class="weeks" id="weeks"></div>
+  <article class="entry" aria-labelledby="w1-h">
+   <div>
+    <h3 id="w1-h">Project 1: Hydroelectric generator</h3>
+    <p class="intro" style="margin:8px 0 18px">A water wheel that turns moving water into electricity.</p>
+    <dl id="fields"></dl>
+   </div>
+   <div class="media">
+    <div>
+     <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="8" fill="#0066ff"/><circle cx="32" cy="33" r="11" fill="#dae2ff"/><circle cx="32" cy="33" r="6" fill="#0066ff"/><rect x="40" y="8" width="12" height="8" rx="3" fill="#0066ff"/></svg>
+     <p>Photo or video of the build goes here.</p>
+    </div>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section class="band sub" id="apps" aria-labelledby="apps-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="apps-h">Apps</h2>
+  <p class="intro">Apps built for each project.</p>
+  <div class="mlist">
+   <a class="manual" href="https://claude.ai/artifact/K7Zj7ByN73SbUNaQwckdJS" target="_blank" rel="noopener">
+    <h3>Hydroelectric generator</h3>
+    <p>A clickable, step-by-step app for building the PVC cup water wheel generator.</p>
+    <span class="go">Open the app →</span>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="band sub" id="games" aria-labelledby="games-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="games-h">Games</h2>
+  <p class="intro">Games to play on a phone, held upright or sideways, or on a computer.</p>
+  <div class="mlist">
+   <a class="manual" href="https://claude.ai/artifact/Cm8YUsaNB43QtPnDsDT8ft" target="_blank" rel="noopener">
+    <h3>Jumper</h3>
+    <p>A two-level jumping game drawn in pencil, highlighter and crayon. Hop over spike pits and up the ledges to reach the star. Plays with the keyboard, or with big buttons on a phone.</p>
+    <span class="go">Play the game →</span>
+   </a>
+   <a class="manual" href="https://claude.ai/artifact/CHYAGp5i6a4X47v1XVEm1H" target="_blank" rel="noopener">
+    <h3>Little learners: games for Lily</h3>
+    <p>Ten talking learning games for ages 3 to 5 (counting, colors, shapes, letters, patterns, animal sounds, big and small, more or fewer, odd one out and memory match), plus a coloring book with tap-to-fill and freehand drawing.</p>
+    <span class="go">Play the games →</span>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="band sub" id="animations" aria-labelledby="anim-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="anim-h">Animations</h2>
+  <div class="soon"><b>Coming soon</b><p>The first animation is on its way.</p></div>
+ </div>
+</section>
+
+<section class="band sub" id="comics" aria-labelledby="com-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="com-h">Comics</h2>
+  <div class="soon"><b>Coming soon</b><p>The first comic is on its way.</p></div>
+ </div>
+</section>
+
+<section class="band sub" id="vlogs" aria-labelledby="vlog-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="vlog-h">Vlogs</h2>
+  <div class="soon"><b>Coming soon</b><p>The first vlog is on its way.</p></div>
+ </div>
+</section>
+
+<section class="band sub" id="manuals" aria-labelledby="man-h">
+ <div class="wrap">
+  <a class="back" href="#make">← Back to Imagine Nation</a>
+  <h2 id="man-h">Manuals</h2>
+  <p class="intro">Step-by-step guides for each build.</p>
+  <div class="mlist">
+   <a class="manual" href="https://claude.ai/artifact/VE4PZnmNZ3nivPn9EnAiz6" target="_blank" rel="noopener">
+    <h3>Hydroelectric generator</h3>
+    <p>How to build a PVC cup water wheel that spins 8 magnets past 8 coils to make electricity.</p>
+    <span class="go">Open the manual →</span>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="about" aria-labelledby="about-h" style="background:var(--pc);color:var(--onpc)">
+ <div class="wrap about">
+  <svg class="badge" viewBox="0 0 300 300" aria-hidden="true">
+   <circle cx="150" cy="150" r="140" fill="#0066ff"/>
+   <circle cx="150" cy="150" r="112" fill="none" stroke="#ffc83d" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+   <circle cx="150" cy="128" r="44" fill="#ffc83d"/>
+   <rect x="128" y="172" width="44" height="22" rx="6" fill="#ffffff"/>
+   <path d="M132 128l12 12 24-26" fill="none" stroke="#0b1533" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="150" y="236" text-anchor="middle" fill="#ffffff" font-family="Fredoka, Roboto, sans-serif" font-weight="600" font-size="26">Imagine Nation</text>
+  </svg>
+  <div>
+   <h2 id="about-h">About</h2>
+   <p class="big" style="margin-top:14px">Imagine Nation is a company founded by Aiden Walker in 2023.</p>
+   <p>We're makers. We take an idea and turn it into something real: an app you can tap, a machine that spins, a comic you can read or a video you can watch. Some builds work the first time and some take a few tries, and every one teaches us something. This site shows what we've made and what we learned making it.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+ <div class="wrap">
+  <a class="mark" href="#top">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13" r="10" fill="#ffc83d"/><rect x="11" y="23" width="10" height="6" rx="2" fill="#ffffff"/><path d="M12 13l3 3 5-6" fill="none" stroke="#0b1533" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   Imagine Nation
+  </a>
+  <small>Founded by Aiden Walker in 2023. © 2026 Imagine Nation</small>
+ </div>
+</footer>
+
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 7m7-7l7 7M12 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<script>
+{
+ const tt=document.querySelector('.totop');
+ const showTT=()=>tt.classList.toggle('on',scrollY>400);
+ addEventListener('scroll',showTT,{passive:true});showTT();
+ tt.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ const weeks=[{n:1,t:"Hydroelectric generator",now:true,url:"https://claude.ai/artifact/K7Zj7ByN73SbUNaQwckdJS"},{n:2,t:"Next"},{n:3,t:"Coming up"},{n:4,t:"Coming up"}];
+ document.getElementById('weeks').innerHTML=weeks.map(w=>w.url?`<a class="wk${w.now?' now':''}" href="${w.url}" target="_blank" rel="noopener"><b>Project ${w.n}</b><span class="tag">${w.t}</span></a>`:`<div class="wk${w.now?' now':''}"><b>Project ${w.n}</b><span class="tag">${w.t}</span></div>`).join('');
+ const fields=[["Project","Hydroelectric generator"],["Kind","Build with an app and a manual"],["What he made","A water wheel made of PVC cups that spins 8 magnets past 8 coils to make electricity"],["What he learned","One thing that clicked"],["Next project","The idea for the next build"]];
+ document.getElementById('fields').innerHTML=fields.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('');
+ const tiles=document.getElementById('tiles');
+ const cols=["#0066ff","#ffc83d","#ff6b5b","#0b1533","#ffc83d","#0066ff"];
+ let t='';
+ for(let i=0;i<6;i++){const x=24+(i%2)*60,y=44+Math.floor(i/2)*58;t+=`<rect x="${x}" y="${y}" width="52" height="48" rx="12" fill="${cols[i]}"/>`;}
+ tiles.innerHTML=t;
+ const sp=document.getElementById('sparks');
+ let s=7,h='';
+ const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<22;i++){const x=Math.round(r()*1200),y=Math.round(20+r()*260),k=(0.4+r()*0.9).toFixed(2);h+=`<use href="#spark" transform="translate(${x} ${y}) scale(${k})"/>`;}
+ sp.innerHTML=h;
+ const subs=[...document.querySelectorAll('section.sub')];
+ const isSub=()=>subs.some(s=>'#'+s.id===location.hash);
+ const sync=()=>{const on=isSub();document.body.classList.toggle('subpage',on);subs.forEach(s=>s.classList.toggle('on','#'+s.id===location.hash));};
+ addEventListener('hashchange',()=>{sync();if(isSub())scrollTo({top:0,behavior:'auto'});});
+ sync();
+}
+</script>
+</body>
+</html>
