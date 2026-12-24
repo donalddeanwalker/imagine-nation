@@ -71,7 +71,7 @@ main{position:relative;flex:1;min-height:0;background:#ff9a3d}
 <p id="tip" aria-live="polite"></p>
 
 <script src="three.min.js"></script>
-<script>if(!window.THREE){document.getElementById('msg').textContent='The 3D parts could not load. Check your connection and reload the page.'}</script>
+<script>if(!window.THREE){document.getElementById('msg').textContent='The 3D parts could not load. Check your connection and reload the page.'}else{let ok=false;try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}if(!ok){document.getElementById('msg').textContent='This browser has 3D graphics turned off, so the game cannot start. Try another browser or device.';document.getElementById('go').textContent='No 3D here'}}</script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('game'),ov=$('over2d'),g=ov.getContext('2d');
