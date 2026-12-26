@@ -92,6 +92,13 @@ body.subpage>section.sub.on{display:block}
 .manual{display:block;background:var(--surf);border-radius:28px;padding:28px;text-decoration:none;color:inherit;transition:transform .15s}
 .manual:hover{transform:translateY(-3px)}
 .manual:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.shot{margin:0;background:var(--surf);border-radius:28px;overflow:hidden}
+.shot img,.shot video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#0b1533}
+.shot figcaption{padding:16px 20px 20px;color:var(--soft)}
+.shot b{display:block;font:600 20px/1.2 Fredoka,Roboto,sans-serif;color:var(--ink);margin-bottom:4px}
+@media(max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.shots{grid-template-columns:minmax(0,1fr)}}
 .manual p{color:var(--soft);margin-top:8px}
 .manual .go{display:inline-block;margin-top:16px;color:var(--pri);font-weight:500}
 a.wk{text-decoration:none;cursor:pointer;transition:transform .15s,filter .15s}
@@ -285,7 +292,15 @@ a.cardlink,.manual,a.wk{will-change:auto}
  <div class="wrap">
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="print-h">3D printing</h2>
-  <p class="intro">Things we design on a computer and print at home, one thin layer at a time.</p>
+  <p class="intro">Things we print at home, one thin layer at a time.</p>
+  <div class="shots">
+   <figure class="shot"><img src="images/3d-printing/printer.jpg" width="720" height="900" loading="lazy" alt="A white Bambu Lab A1 mini 3D printer on a black desk with a spool of blue filament"><figcaption><b>Meet the printer</b>The Bambu Lab A1 mini on our desk, loaded with blue filament.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/first-layer.mp4" poster="images/3d-printing/first-layer.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of the print head laying down the first blue lines on the printer bed"></video><figcaption><b>The first layer</b>The nozzle draws the bottom of a new print.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/wheel-printing.mp4" poster="images/3d-printing/wheel-printing.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of the printer making two blue slotted discs and small connecting pieces"></video><figcaption><b>Printing the parts</b>Two slotted discs and the small pieces that join them.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/wheel-finished.mp4" poster="images/3d-printing/wheel-finished.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of a hand turning a finished blue print made of two discs on a shaft"></video><figcaption><b>Put together</b>The same parts, off the printer and in one piece.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/dragon.mp4" poster="images/3d-printing/dragon.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of a blue dragon with a long curled tail being printed in the dark"></video><figcaption><b>A dragon</b>A scaly dragon with a curled tail, still on the printer.</figcaption></figure>
+   <figure class="shot"><img src="images/3d-printing/tall-print.jpg" width="720" height="900" loading="lazy" alt="A tall blue print standing on the printer bed under the print head"><figcaption><b>A tall one</b>Built up from the bed, layer by layer.</figcaption></figure>
+  </div>
   <article class="entry" aria-labelledby="sign-h">
    <div>
     <h3 id="sign-h">Imagine Nation desk sign</h3>
@@ -411,6 +426,11 @@ a.cardlink,.manual,a.wk{will-change:auto}
  const sync=()=>{const on=isSub();document.body.classList.toggle('subpage',on);subs.forEach(s=>s.classList.toggle('on','#'+s.id===location.hash));};
  addEventListener('hashchange',()=>{sync();if(isSub())scrollTo({top:0,behavior:'auto'});});
  sync();
+ // Clips play only while on screen, and wait for a tap if the visitor prefers less motion.
+ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause();}),{threshold:.4});
+  document.querySelectorAll('.shot video').forEach(v=>io.observe(v));
+ }
 }
 </script>
 </body>
