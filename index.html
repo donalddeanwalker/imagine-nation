@@ -97,8 +97,18 @@ body.subpage>section.sub.on{display:block}
 .shot img,.shot video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#0b1533}
 .shot figcaption{padding:16px 20px 20px;color:var(--soft)}
 .shot b{display:block;font:600 20px/1.2 Fredoka,Roboto,sans-serif;color:var(--ink);margin-bottom:4px}
-@media(max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.shots{grid-template-columns:minmax(0,1fr)}}
+.prints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(36px,4vw,56px) 20px;margin:32px 0 clamp(36px,4vw,56px)}
+.print{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:18px}
+.p4{grid-column:span 4}.p2{grid-column:span 2}
+.ph p{color:var(--soft);margin-top:8px;max-width:72ch}
+.ph h3{font-size:26px}
+.print .shots,.entry .shots{margin-top:0}
+.p4 .shots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.p2 .shots,.shots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p1 .shots{grid-template-columns:minmax(0,1fr)}
+.entry .shot{background:var(--bg);border-radius:20px}
+@media(max-width:900px){.prints{grid-template-columns:repeat(2,minmax(0,1fr))}.p4{grid-column:span 2}.p4 .shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.prints{grid-template-columns:minmax(0,1fr)}.p4,.p2{grid-column:auto}.p4 .shots,.p2 .shots,.shots.two{grid-template-columns:minmax(0,1fr)}}
 .manual p{color:var(--soft);margin-top:8px}
 .manual .go{display:inline-block;margin-top:16px;color:var(--pri);font-weight:500}
 a.wk{text-decoration:none;cursor:pointer;transition:transform .15s,filter .15s}
@@ -292,14 +302,36 @@ a.cardlink,.manual,a.wk{will-change:auto}
  <div class="wrap">
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="print-h">3D printing</h2>
-  <p class="intro">Things we print at home, one thin layer at a time.</p>
-  <div class="shots">
-   <figure class="shot"><img src="images/3d-printing/printer.jpg" width="720" height="900" loading="lazy" alt="A white Bambu Lab A1 mini 3D printer on a black desk with a spool of blue filament"><figcaption><b>Meet the printer</b>The Bambu Lab A1 mini on our desk, loaded with blue filament.</figcaption></figure>
-   <figure class="shot"><video src="images/3d-printing/first-layer.mp4" poster="images/3d-printing/first-layer.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of the print head laying down the first blue lines on the printer bed"></video><figcaption><b>The first layer</b>The nozzle draws the bottom of a new print.</figcaption></figure>
+  <p class="intro">Things we print at home, one thin layer at a time, sorted by project.</p>
+  <div class="prints">
+   <article class="print p4" aria-labelledby="flyer-h">
+    <div class="ph"><h3 id="flyer-h">Flying spinner</h3><p>A launcher, a pull strip and a spinning ring. Pull the strip and the ring takes off.</p></div>
+    <div class="shots">
+   <figure class="shot"><img src="images/3d-printing/flyer-parts.jpg" width="720" height="900" loading="lazy" alt="The printer making a blue launcher, a pull strip and a ring with blades on one plate"><figcaption><b>All the parts</b>Everything prints together on one plate.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/flyer-printing.mp4" poster="images/3d-printing/flyer-printing.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip moving in on the blue spinner parts as they are printed"></video><figcaption><b>Printing</b>The launcher grows taller, layer by layer.</figcaption></figure>
+   <figure class="shot"><img src="images/3d-printing/flyer-ready.jpg" width="720" height="900" loading="lazy" alt="Two hands holding the finished blue launcher with the ring on top and the pull strip through the side"><figcaption><b>Ready to launch</b>The ring sits on top and the strip slides through the side.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/flyer-flying.mp4" poster="images/3d-printing/flyer-flying.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of hands pulling the strip, then the blue ring flying near the ceiling and landing on a wood floor"></video><figcaption><b>It flies!</b>Up to the ceiling and down to the floor, with the flight in slow motion.</figcaption></figure>
+    </div>
+   </article>
+   <article class="print p2" aria-labelledby="discs-h">
+    <div class="ph"><h3 id="discs-h">Two-disc wheel</h3><p>Two slotted discs joined by a shaft.</p></div>
+    <div class="shots">
    <figure class="shot"><video src="images/3d-printing/wheel-printing.mp4" poster="images/3d-printing/wheel-printing.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of the printer making two blue slotted discs and small connecting pieces"></video><figcaption><b>Printing the parts</b>Two slotted discs and the small pieces that join them.</figcaption></figure>
    <figure class="shot"><video src="images/3d-printing/wheel-finished.mp4" poster="images/3d-printing/wheel-finished.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of a hand turning a finished blue print made of two discs on a shaft"></video><figcaption><b>Put together</b>The same parts, off the printer and in one piece.</figcaption></figure>
-   <figure class="shot"><video src="images/3d-printing/dragon.mp4" poster="images/3d-printing/dragon.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of a blue dragon with a long curled tail being printed in the dark"></video><figcaption><b>A dragon</b>A scaly dragon with a curled tail, still on the printer.</figcaption></figure>
-   <figure class="shot"><img src="images/3d-printing/tall-print.jpg" width="720" height="900" loading="lazy" alt="A tall blue print standing on the printer bed under the print head"><figcaption><b>A tall one</b>Built up from the bed, layer by layer.</figcaption></figure>
+    </div>
+   </article>
+   <article class="print p1" aria-labelledby="dragon-h">
+    <div class="ph"><h3 id="dragon-h">Dragon</h3><p>A scaly dragon with a long curled tail.</p></div>
+    <div class="shots">
+   <figure class="shot"><video src="images/3d-printing/dragon.mp4" poster="images/3d-printing/dragon.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of a blue dragon with a long curled tail being printed in the dark"></video><figcaption><b>On the printer</b>Printing in the dark.</figcaption></figure>
+    </div>
+   </article>
+   <article class="print p1" aria-labelledby="tall-h">
+    <div class="ph"><h3 id="tall-h">Tall print</h3><p>A tall stepped shape.</p></div>
+    <div class="shots">
+   <figure class="shot"><img src="images/3d-printing/tall-print.jpg" width="720" height="900" loading="lazy" alt="A tall blue print standing on the printer bed under the print head"><figcaption><b>All blue</b>Built up layer by layer.</figcaption></figure>
+    </div>
+   </article>
   </div>
   <article class="entry" aria-labelledby="sign-h">
    <div>
@@ -316,6 +348,20 @@ a.cardlink,.manual,a.wk{will-change:auto}
     <img src="images/desk-sign.svg" alt="Drawing of the desk sign: a blue panel with raised white Imagine Nation letters and a yellow light bulb, standing in a blue base." width="240" height="150" style="display:block;width:100%;height:auto;border-radius:12px">
     <figcaption style="margin-top:8px;font-size:14px">Drawing of the design. A photo of the real print is coming soon.</figcaption>
    </figure>
+  </article>
+  <article class="entry" aria-labelledby="printer-h">
+   <div>
+    <h3 id="printer-h">The printer</h3>
+    <p class="intro" style="margin:8px 0 18px">Every print on this page is made for this little machine.</p>
+    <dl>
+     <dt>Model</dt><dd>Bambu Lab A1 mini</dd>
+     <dt>Filament</dt><dd>Blue PLA so far</dd>
+    </dl>
+   </div>
+   <div class="shots two">
+   <figure class="shot"><img src="images/3d-printing/printer.jpg" width="720" height="900" loading="lazy" alt="A white Bambu Lab A1 mini 3D printer on a black desk with a spool of blue filament"><figcaption><b>Meet the printer</b>The Bambu Lab A1 mini on our desk, loaded with blue filament.</figcaption></figure>
+   <figure class="shot"><video src="images/3d-printing/first-layer.mp4" poster="images/3d-printing/first-layer.jpg" width="720" height="900" muted loop playsinline controls preload="none" aria-label="Clip of the print head laying down the first blue lines on the printer bed"></video><figcaption><b>The first layer</b>The nozzle draws the bottom of a new print.</figcaption></figure>
+   </div>
   </article>
  </div>
 </section>
