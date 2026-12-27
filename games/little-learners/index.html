@@ -193,7 +193,7 @@ lay();document.addEventListener('DOMContentLoaded',lay)}
 <span class="pill" aria-label="Stars earned"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L62 38 L96 38 L68 58 L79 92 L50 71 L21 92 L32 58 L4 38 L38 38Z" fill="#ffb703" stroke="#1d1a3a" stroke-width="6" stroke-linejoin="round"/></svg><span class="stars">0</span></span>
 <button class="btn snd" type="button" aria-label="Sound on or off"></button>
 </header>
-<p class="sub">Ten learning games for ages 3 to 5, and a coloring book for Lily. Tap a game to play. Every game talks, so no reading needed.</p>
+<p class="sub">Ten learning games for ages 3 to 5, and a coloring book. Tap a game to play. Every game talks, so no reading needed.</p>
 <div class="grid" id="tiles"></div>
 </section>
 
@@ -215,7 +215,7 @@ lay();document.addEventListener('DOMContentLoaded',lay)}
 <div class="paper" id="paper"><div class="sheet"><div id="art"></div><canvas id="cv" aria-label="Drawing area"></canvas></div></div>
 <div class="ovl">
 <button class="btn tgl" type="button" aria-expanded="false" aria-controls="cMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12l-2 6 6-2"/></svg>Tools</button>
-<h2 class="gt">Lily's coloring</h2>
+<h2 class="gt">Coloring book</h2>
 </div>
 <div class="menu" id="cMenu" hidden>
 <a class="btn" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>All games</a>
@@ -418,7 +418,7 @@ $('#cPrev').addEventListener('click',()=>turn(-1));$('#cNext').addEventListener(
 
 /* home */
 $('#tiles').innerHTML=G.map(g=>`<a class="tile" href="#${g.id}"><div class="art" style="--c:${g.c}">${g.art()}</div><div class="t"><h2>${g.name}</h2><p>${g.blurb}</p></div></a>`).join('')+
- `<a class="tile big" href="#coloring"><div class="art" id="cArt" style="--c:#ffb3c6"></div><div class="t"><h2>Lily's coloring</h2><p>Tap to fill or draw freehand. Five pictures plus a blank page.</p></div></a>`;
+ `<a class="tile big" href="#coloring"><div class="art" id="cArt" style="--c:#ffb3c6"></div><div class="t"><h2>Coloring book</h2><p>Tap to fill or draw freehand. Five pictures plus a blank page.</p></div></a>`;
 $('#cArt').innerHTML=[2,3,0].map(i=>`<div style="width:min(30%,200px)">${svgPage(PAGES[i])}</div>`).join('');
 const demo=[[C.green,'#8ac926','#8ac926',C.brown,C.pink,C.purple,C.pink,C.purple,C.pink,C.purple,C.yellow],['#4cc9f0','#4cc9f0',C.yellow,C.yellow,C.orange,C.orange,C.purple,C.purple,'#222222'],[C.orange,C.orange,C.yellow,C.red,C.orange,'#fff','#fff']];
 $$('#cArt>div').forEach((d,k)=>paint(d,demo[k]));

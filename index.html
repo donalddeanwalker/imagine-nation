@@ -116,7 +116,11 @@ body.subpage>section.sub.on{display:block}
 .pcard{display:flex;flex-direction:column;background:var(--surf);border-radius:28px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s}
 .pcard:hover{transform:translateY(-3px)}
 .pcard:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.pcard img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--pc)}
+.pcard img,.pcard video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--pc)}
+.pcard video{pointer-events:none}
+.pcard.still:hover{transform:none}
+@media(min-width:901px){.wide-last .pcard:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}
+.wide-last .pcard:last-child:nth-child(3n+1) .pt{grid-column:span 2;justify-content:center}.wide-last .pcard:last-child:nth-child(3n+1) small{margin-top:0}}
 .pt{display:flex;flex-direction:column;flex:1;gap:6px;padding:20px 24px 24px;color:var(--soft)}
 .pt b{font:600 22px/1.15 Fredoka,Roboto,sans-serif;color:var(--ink)}
 .pt small{margin-top:auto;padding-top:8px;font-size:14px;font-weight:500;color:light-dark(#0066ff,#9dbcff)}
@@ -225,34 +229,34 @@ a.cardlink,.manual,a.wk{will-change:auto}
 <section class="band" id="make" aria-labelledby="make-h">
  <div class="wrap">
   <h2 id="make-h">What we make</h2>
-  <div class="makes">
-   <a class="card cardlink" href="#apps">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="16" y="4" width="40" height="64" rx="10" fill="#0066ff"/><rect x="21" y="12" width="30" height="46" rx="5" fill="#dae2ff"/><rect x="25" y="17" width="10" height="10" rx="3" fill="#ffc83d"/><rect x="37" y="17" width="10" height="10" rx="3" fill="#ff6b5b"/><rect x="25" y="30" width="10" height="10" rx="3" fill="#0066ff"/><rect x="37" y="30" width="10" height="10" rx="3" fill="#ffc83d"/></svg>
-    <div><h3>Apps</h3><p>Programs Aiden Walker plans, designs and builds, one feature at a time.</p></div>
+  <div class="pcards wide-last">
+   <a class="pcard" href="#apps">
+    <video src="images/previews/app.mp4" poster="images/previews/app.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Apps</b><span>Programs Aiden Walker plans, designs and builds, one feature at a time.</span></span>
    </a>
-   <a class="card cardlink" href="#games">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M14 22h44a10 10 0 0 1 10 10l2 16a8 8 0 0 1-14 6l-6-8H22l-6 8A8 8 0 0 1 2 48l2-16a10 10 0 0 1 10-10z" fill="#0066ff"/><path d="M20 30v12M14 36h12" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="32" r="4" fill="#ffc83d"/><circle cx="56" cy="40" r="4" fill="#ff6b5b"/></svg>
-    <div><h3>Games</h3><p>Games to play on a phone or computer, from jumping adventures to learning games for little kids.</p></div>
+   <a class="pcard" href="#games">
+    <video src="images/previews/bananas.mp4" poster="images/previews/bananas.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Games</b><span>Games to play on a phone or computer, from jumping adventures to learning games for little kids.</span></span>
    </a>
-   <a class="card cardlink" href="#3d-printing">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M12 62V10a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v52" fill="none" stroke="#0066ff" stroke-width="6"/><rect x="4" y="58" width="64" height="9" rx="4" fill="#0066ff"/><rect x="26" y="12" width="20" height="13" rx="3" fill="#ff6b5b"/><path d="M31 25h10l-5 7z" fill="#ff6b5b"/><g fill="#ffc83d"><rect x="28" y="35" width="16" height="5" rx="2.5"/><rect x="25" y="42" width="22" height="5" rx="2.5"/><rect x="22" y="49" width="28" height="6" rx="3"/></g></svg>
-    <div><h3>3D printing</h3><p>Real things designed on a computer, then printed one thin layer at a time.</p></div>
+   <a class="pcard" href="#3d-printing">
+    <img src="images/3d-printing/flyer-ready.jpg" style="object-position:50% 25%" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>3D printing</b><span>Real things designed on a computer, then printed one thin layer at a time.</span></span>
    </a>
-   <a class="card cardlink" href="#manuals">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M6 16 Q21 10 36 16 V60 Q21 54 6 60Z" fill="#ff6b5b"/><path d="M36 16 Q51 10 66 16 V60 Q51 54 36 60Z" fill="#ffc83d"/><path d="M36 16V60" stroke="#0b1533" stroke-width="2.5"/><path d="M13 28h16M13 36h12M43 28h16M43 36h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-    <div><h3>Manuals</h3><p>Guides that show how each build works, step by step.</p></div>
+   <a class="pcard" href="#manuals">
+    <img src="images/previews/manual.jpg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Manuals</b><span>Guides that show how each build works, step by step.</span></span>
    </a>
-   <a class="card cardlink" href="#animations">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="44" rx="8" fill="#0b1533"/><g fill="#ffc83d"><rect x="10" y="18" width="6" height="5" rx="1"/><rect x="10" y="49" width="6" height="5" rx="1"/><rect x="56" y="18" width="6" height="5" rx="1"/><rect x="56" y="49" width="6" height="5" rx="1"/></g><rect x="20" y="18" width="32" height="36" rx="4" fill="#dae2ff"/><path d="M31 28v16l13-8z" fill="#ff6b5b"/></svg>
-    <div><h3>Animations</h3><p>Short animated stories and moving pictures, frame by frame.</p></div>
+   <a class="pcard" href="#animations">
+    <video src="images/previews/the-big-idea.mp4" poster="images/previews/the-big-idea.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Animations</b><span>Short animated stories and moving pictures, frame by frame.</span></span>
    </a>
-   <a class="card cardlink" href="#comics">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="8" width="60" height="56" rx="6" fill="#ffffff" stroke="#0b1533" stroke-width="3"/><path d="M36 8v56M6 36h30" stroke="#0b1533" stroke-width="3"/><rect x="10" y="12" width="22" height="20" rx="2" fill="#ffc83d"/><rect x="40" y="12" width="22" height="48" rx="2" fill="#0066ff"/><path d="M12 42h20a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-12l-6 5v-5a4 4 0 0 1-2-4v-6a4 4 0 0 1 0 0z" fill="#ff6b5b"/></svg>
-    <div><h3>Comics</h3><p>Comic strips with characters, panels and speech bubbles.</p></div>
+   <a class="pcard" href="#comics">
+    <img src="images/previews/bright-idea.jpg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Comics</b><span>Comic strips with characters, panels and speech bubbles.</span></span>
    </a>
-   <a class="card cardlink" href="#vlogs">
-    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="20" width="44" height="34" rx="8" fill="#0066ff"/><path d="M50 31l16-9v30l-16-9z" fill="#0066ff"/><circle cx="28" cy="37" r="9" fill="#dae2ff"/><circle cx="28" cy="37" r="4" fill="#0b1533"/><circle cx="14" cy="14" r="6" fill="#ff6b5b"/></svg>
-    <div><h3>Vlogs</h3><p>Videos where Aiden Walker shows what he's building and talks it through.</p></div>
+   <a class="pcard" href="#vlogs">
+    <img src="images/previews/vlogs.svg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Vlogs</b><span>Videos where Aiden Walker shows what he's building and talks it through.</span><small>Coming soon</small></span>
    </a>
   </div>
  </div>
@@ -282,11 +286,10 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="apps-h">Apps</h2>
   <p class="intro">Apps built for each project.</p>
-  <div class="mlist">
-   <a class="manual" href="apps/hydro-generator/" target="_blank" rel="noopener">
-    <h3>Hydroelectric generator</h3>
-    <p>A clickable, step-by-step app for building the PVC cup water wheel generator.</p>
-    <span class="go">Open the app →</span>
+  <div class="pcards">
+   <a class="pcard" href="apps/hydro-generator/" target="_blank" rel="noopener">
+    <video src="images/previews/app.mp4" poster="images/previews/app.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Hydroelectric generator</b><span>A clickable, step-by-step app for building the PVC cup water wheel generator.</span><small>Open the app →</small></span>
    </a>
   </div>
  </div>
@@ -297,21 +300,18 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="games-h">Games</h2>
   <p class="intro">Games to play on a phone, held upright or sideways, or on a computer.</p>
-  <div class="mlist">
-   <a class="manual" href="games/jumper/" target="_blank" rel="noopener">
-    <h3>Jumper</h3>
-    <p>A two-level jumping game drawn in pencil, highlighter and crayon. Hop over spike pits and up the ledges to reach the star. Plays with the keyboard, or with big buttons on a phone.</p>
-    <span class="go">Play the game →</span>
+  <div class="pcards">
+   <a class="pcard" href="games/jumper/" target="_blank" rel="noopener">
+    <video src="images/previews/jumper.mp4" poster="images/previews/jumper.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Jumper</b><span>A two-level jumping game drawn in pencil, highlighter and crayon. Hop over spike pits and up the ledges to reach the star. Plays with the keyboard, or with big buttons on a phone.</span><small>Play the game →</small></span>
    </a>
-   <a class="manual" href="games/monkey-rip/" target="_blank" rel="noopener">
-    <h3>Monkey rip</h3>
-    <p>A silly 3D game for bigger kids. Rip screaming stuffed monkeys in half before they steal your bananas, build walls, traps and turrets between rounds, and beat a giant boss after waves 5, 10 and 15. Stuffing and toy guts only.</p>
-    <span class="go">Play the game →</span>
+   <a class="pcard" href="games/bananas/" target="_blank" rel="noopener">
+    <video src="images/previews/bananas.mp4" poster="images/previews/bananas.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Bananas</b><span>A silly 3D game for bigger kids. Tear screaming stuffed monkeys in half before they steal your bananas, build walls, traps and turrets between rounds, and beat a giant boss after waves 5, 10 and 15. Stuffing and toy guts only.</span><small>Play the game →</small></span>
    </a>
-   <a class="manual" href="games/little-learners/" target="_blank" rel="noopener">
-    <h3>Little learners: games for Lily</h3>
-    <p>Ten talking learning games for ages 3 to 5 (counting, colors, shapes, letters, patterns, animal sounds, big and small, more or fewer, odd one out and memory match), plus a coloring book with tap-to-fill and freehand drawing.</p>
-    <span class="go">Play the games →</span>
+   <a class="pcard" href="games/little-learners/" target="_blank" rel="noopener">
+    <video src="images/previews/little-learners.mp4" poster="images/previews/little-learners.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>Little learners</b><span>Ten talking learning games for ages 3 to 5 (counting, colors, shapes, letters, patterns, animal sounds, big and small, more or fewer, odd one out and memory match), plus a coloring book with tap-to-fill and freehand drawing.</span><small>Play the games →</small></span>
    </a>
   </div>
  </div>
@@ -427,11 +427,10 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="anim-h">Animations</h2>
   <p class="intro">Short animated stories, made frame by frame.</p>
-  <div class="mlist">
-   <a class="manual" href="animations/the-big-idea/" target="_blank" rel="noopener">
-    <h3>The Big Idea</h3>
-    <p>A light bulb switches on, sketches a plan, and turns it into a spinning water wheel. About 10 seconds.</p>
-    <span class="go">Watch it →</span>
+  <div class="pcards">
+   <a class="pcard" href="animations/the-big-idea/" target="_blank" rel="noopener">
+    <video src="images/previews/the-big-idea.mp4" poster="images/previews/the-big-idea.jpg" width="720" height="540" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <span class="pt"><b>The Big Idea</b><span>A light bulb switches on, sketches a plan, and turns it into a spinning water wheel. About 10 seconds.</span><small>Watch it →</small></span>
    </a>
   </div>
  </div>
@@ -442,11 +441,10 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="com-h">Comics</h2>
   <p class="intro">Comic strips starring Boxy and Bulb.</p>
-  <div class="mlist">
-   <a class="manual" href="comics/bright-idea/" target="_blank" rel="noopener">
-    <h3>Bright Idea</h3>
-    <p>Boxy is bored, until Bulb has a bright idea. A four-panel comic.</p>
-    <span class="go">Read it →</span>
+  <div class="pcards">
+   <a class="pcard" href="comics/bright-idea/" target="_blank" rel="noopener">
+    <img src="images/previews/bright-idea.jpg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Bright Idea</b><span>Boxy is bored, until Bulb has a bright idea. A four-panel comic.</span><small>Read it →</small></span>
    </a>
   </div>
  </div>
@@ -456,7 +454,12 @@ a.cardlink,.manual,a.wk{will-change:auto}
  <div class="wrap">
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="vlog-h">Vlogs</h2>
-  <div class="soon"><b>Coming soon</b><p>The first vlog is on its way.</p></div>
+  <div class="pcards">
+   <div class="pcard still">
+    <img src="images/previews/vlogs.svg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Coming soon</b><span>The first vlog is on its way.</span></span>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -465,11 +468,10 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="back" href="#make">← Back to Imagine Nation</a>
   <h2 id="man-h">Manuals</h2>
   <p class="intro">Step-by-step guides for each build.</p>
-  <div class="mlist">
-   <a class="manual" href="manuals/hydro-generator.html" target="_blank" rel="noopener">
-    <h3>Hydroelectric generator</h3>
-    <p>How to build a PVC cup water wheel that spins 8 magnets past 8 coils to make electricity.</p>
-    <span class="go">Open the manual →</span>
+  <div class="pcards">
+   <a class="pcard" href="manuals/hydro-generator.html" target="_blank" rel="noopener">
+    <img src="images/previews/manual.jpg" alt="" width="720" height="540" loading="lazy">
+    <span class="pt"><b>Hydroelectric generator</b><span>How to build a PVC cup water wheel that spins 8 magnets past 8 coils to make electricity.</span><small>Open the manual →</small></span>
    </a>
   </div>
  </div>
@@ -538,7 +540,7 @@ a.cardlink,.manual,a.wk{will-change:auto}
  // Clips play only while on screen, and wait for a tap if the visitor prefers less motion.
  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause();}),{threshold:.4});
-  document.querySelectorAll('.shot video').forEach(v=>io.observe(v));
+  document.querySelectorAll('.shot video,.pcard video').forEach(v=>io.observe(v));
  }
 }
 </script>
