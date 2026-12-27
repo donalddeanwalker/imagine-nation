@@ -56,6 +56,21 @@ nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-b
 .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;font-weight:500;text-decoration:none}
 .links a:hover{background:rgba(255,255,255,.14)}
 .links a:focus-visible,.mark:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.menu{display:none}
+@media(max-width:720px){
+body>nav{position:sticky;top:0;z-index:20;padding-block:0}
+nav .wrap{padding-block:8px!important;flex-wrap:nowrap}
+.mark img{height:34px}
+.menu{display:grid;place-items:center;flex:none;width:48px;height:48px;margin-right:-10px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.menu:active{background:rgba(255,255,255,.16)}
+.menu:focus-visible{outline:3px solid var(--sun);outline-offset:-2px}
+.menu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.menu .x,.menu[aria-expanded=true] .bars{display:none}
+.menu[aria-expanded=true] .x{display:inline}
+nav .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--hero);padding:4px max(5vw,16px) 16px;box-shadow:0 14px 24px rgba(0,0,0,.28);max-height:calc(100dvh - 64px);overflow-y:auto}
+nav .links.open{display:flex}
+.links a{min-height:52px;padding:0 4px;border-radius:0;font-size:18px;border-top:1px solid rgba(255,255,255,.18)}
+}
 .hero{background:var(--hero);color:var(--onpri);padding-bottom:0}
 .hero h1{font-size:clamp(52px,9vw,96px)}
 .lede{font-size:clamp(18px,2.2vw,22px);max-width:34ch;margin-top:14px}
@@ -141,7 +156,8 @@ a.cardlink,.manual,a.wk{will-change:auto}
   <a class="mark" href="#top" aria-label="Imagine Nation home">
    <img src="images/logo.svg" alt="Imagine Nation" width="448" height="76">
   </a>
-  <div class="links">
+  <button class="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="links" id="links">
    <a href="#make">What we make</a>
    <a href="#games">Games</a>
    <a href="#3d-printing">3D printing</a>
@@ -507,6 +523,13 @@ a.cardlink,.manual,a.wk{will-change:auto}
  const r=()=>(s=s*16807%2147483647)/2147483647;
  for(let i=0;i<22;i++){const x=Math.round(r()*1200),y=Math.round(20+r()*260),k=(0.4+r()*0.9).toFixed(2);h+=`<use href="#spark" transform="translate(${x} ${y}) scale(${k})"/>`;}
  sp.innerHTML=h;
+ // Phone menu: closes on a pick, a tap outside, or Escape.
+ const mb=document.querySelector('.menu'),ml=document.getElementById('links');
+ const setMenu=o=>{ml.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);};
+ mb.addEventListener('click',()=>setMenu(!ml.classList.contains('open')));
+ ml.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
+ document.addEventListener('click',e=>{if(!e.target.closest('nav'))setMenu(false);});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&ml.classList.contains('open')){setMenu(false);mb.focus();}});
  const subs=[...document.querySelectorAll('section.sub')];
  const isSub=()=>subs.some(s=>'#'+s.id===location.hash);
  const sync=()=>{const on=isSub();document.body.classList.toggle('subpage',on);subs.forEach(s=>s.classList.toggle('on','#'+s.id===location.hash));};
